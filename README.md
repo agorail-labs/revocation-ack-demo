@@ -204,6 +204,8 @@ public clients, no sender-constrained tokens, no clock-skew allowance, and
 no answer to who may collect an applied acknowledgement or for how long
 the server must keep the record. The signature proves the server said it;
 it does not prove the server's clock was right, or that the server did what
-it said.
+it said. Events that fall within the same second cannot be ordered from
+these timestamps alone; see the open question on time precision and
+sequence numbers in `REQUIREMENTS.md`.
 
 Apache-2.0. Arjun Garg.
