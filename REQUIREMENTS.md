@@ -1,70 +1,50 @@
-# Requirements, not a specification
+# Requirements for a revocation acknowledgement
+Arjun Garg. Version 0.1, 10 December 2026.
+Draft for discussion. Not a specification.
 
-What an interoperable version would have to settle. One page, written to
-be argued with.
+## Problem
+A party that asks an authorization server to revoke a token receives a
+status code and nothing it can keep. Signed, timestamped revocation events
+exist between providers, but they are delivered to other providers and
+not to the party that revoked.
 
-**The problem.** The party that revokes access holds no evidence of having
-done so. RFC 7009 answers 200 whether or not the token existed, and says
-the body is ignored. Signed revocation events in other ecosystems go to
-the party being cut off. Meanwhile contracts are starting to ask the
-revoker to keep evidence no specification defines.
+## Scope
+Revocation requested by a client at an RFC 7009 endpoint. The client may
+act for a resource owner and may pass the acknowledgement on. Revocation
+by a resource owner directly at the server is out of scope here.
 
-**The smallest useful artefact.** A signed statement, returned to the
-revoking party, that a revocation request for a named token was received
-by a named server at a stated time, bound to that request. Receipt, not
-completion. Everything below is a decision someone has to make before two
-implementations can exchange one.
+## Requirements
+R1. Opt-in. A client that does not ask gets the RFC 7009 response
+    unchanged.
+R2. Signed by the authorization server and verifiable offline with its
+    published keys.
+R3. States when the request was received and by which server.
+R4. Bound to the request: names the requesting client, a client-supplied
+    nonce, and a reference to the token from which the token cannot be
+    recovered.
+R5. Claims receipt only. It does not state that the token existed,
+    belonged to the client, or has stopped working.
+R6. Uniform. For a given client it has the same form and, as far as
+    practicable, the same timing, whether the token was valid, unknown,
+    or issued to another client, so it reveals nothing that RFC 7009
+    does not.
+R7. A request for an acknowledgement that cannot be honoured fails before
+    the token is revoked.
+R8. Retainable. It carries no expiry.
+R9. Any later signal that revocation has taken effect is a separate
+    artefact, because it necessarily reveals the outcome.
+R10. Verifiable by a third party to whom the holder presents it.
 
-1. **Asking.** How does a client request it, and how does it discover
-   support? An `Accept` media type works in the demo; an explicit
-   parameter plus authorization-server metadata may be cleaner. Default
-   behaviour must stay plain RFC 7009, byte for byte.
-2. **Request binding.** RFC 7009 defines no nonce or request identifier.
-   One is needed, with a name, syntax, length and uniqueness expectation,
-   and a rule for a request that asks without one. Refusing before
-   revoking seems right; it is still a choice.
-3. **Event type.** A registered, stable event URI and a defined payload,
-   if a Security Event Token is the shape. Or a different container,
-   argued for.
-4. **Token reference.** Never the token. A plain hash is recomputable by
-   anyone holding the token and guessable if tokens are weak; a keyed hash
-   needs a verification route for third parties; an opaque server-issued
-   reference needs the server alive and cooperative years later. Cascade
-   also belongs here: one request may kill a grant and many tokens, and
-   the acknowledgement must say what it covers without enumerating secrets.
-5. **Invalid and foreign tokens.** The receipt must be uniform, or the
-   specification must say plainly that it is an oracle and why that is
-   acceptable. RFC 7009 Sections 2.1 and 2.2 do not clearly settle another
-   client's token; a profile should. Timing channels need a sentence too.
-6. **Times.** Which clock, what precision, NumericDate or something
-   finer, and what accuracy is claimed. `iat`, `toe` and named fields must
-   have fixed relations. Above all: an execution time comes from another
-   party's clock, and RFC 8417 Section 5.3 warns that time alone will not
-   guarantee order. Skew allowances, monotonic counters, or sequence
-   numbers may be needed before "between" means much in a dispute.
-7. **Applied, if at all.** What "applied" means when there are many
-   resource servers, caches and queues; who may assert it; how it is
-   delivered and collected; how long the record is kept; and whether its
-   availability leaking the outcome is acceptable, and to whom. This may
-   belong in a separate document from receipt.
-8. **Keys.** Discovery, rotation, and verification long after the key has
-   retired. An acknowledgement kept for a dispute is worthless if the
-   public key is gone in eighteen months. Algorithm choice and explicit
-   typing, so it can never be mistaken for an access token.
-9. **Who may revoke and be acknowledged.** Confidential clients are the
-   easy case. Public clients, the resource owner through a dashboard, an
-   agent provider acting for a user, and a bank acting on a phone call are
-   the cases that motivated this and the ones RFC 7009 does not reach.
-10. **Retention and privacy.** The artefact is meant to be kept and shown
-    to third parties. It should carry no personal data it does not need,
-    and its precise timestamps will correlate events; that trade-off is
-    the revoker's to make, knowingly.
-11. **Failure.** What a client does when it asked and got a plain 200
-    anyway, a 503, or an acknowledgement that does not verify. Silence
-    must not be readable as success.
+## What it does not prove
+- That the stated time is correct. It commits the issuer to a time.
+- The order of events recorded on different clocks (RFC 8417, 5.3).
+- That every resource server has stopped honouring the token (RFC 7009,
+  2.1, on propagation delay).
 
-**Out of scope, deliberately.** Proving revocation is complete everywhere,
-reversing anything already executed, allocating liability, and defining
-what a court or a card scheme should do with the artefact. Those are
-harder problems with other owners. This one is: the revoker should not be
-the only party holding nothing.
+## Open questions
+Request signalling and discovery; token reference construction (a plain
+hash is guessable for weak tokens; keyed hash versus opaque reference is
+unsettled); the error returned, and server behaviour, when an
+acknowledgement cannot be issued; time precision and sequence numbers;
+verification after key rotation; an acknowledgement for revocation by the
+resource owner.

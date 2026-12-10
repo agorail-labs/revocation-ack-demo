@@ -92,3 +92,72 @@ so a client cannot half-opt-in and lose the evidence it asked for.
 Bad client credentials: 401, no acknowledgement. Missing `token`: 400.
 An invalid `token_type_hint` is ignored, per RFC 7009 Section 2.2, and
 the revocation still works.
+
+---
+
+# v0.2 expected outcomes, written before the v0.2 code
+
+10 December 2026. Three changes and one new scenario. Everything not
+mentioned here keeps its v0.1 expected outcome above.
+
+## (a) Redundant fields removed
+
+In v0.1 the event payload duplicates the claims: `received_at` equals
+`toe`, `received_by` equals `iss`, `requested_by` equals `aud`, and the
+applied acknowledgement carries both `received_at` and `applied_at`. In
+v0.2 each fact appears once, in the SET claims: `iss` is the server that
+received the request, `aud` is the revoking client (see (b)), `toe` is
+the time of the attested event — the receipt time for state `received`,
+the applied time for state `applied` — and `iat`, `jti`, `txn` are as
+before. The event payload keeps only `state`, `token_reference` and
+`nonce` (plus `outcome` under option B). Expected: no acknowledgement
+contains `received_at`, `received_by`, `requested_by` or `applied_at`
+anywhere; the verifier rejects an acknowledgement that carries any of
+them in the event payload; the applied acknowledgement no longer states
+the receipt time, so the receipt time used in ordering comes from the
+received acknowledgement and the two are paired by `txn` and token
+reference. The verifier and the order command still print the times
+under their meaningful names, taken from `toe` according to state.
+S1's field assertions change accordingly; its behaviour does not.
+
+## (b) Audience semantics
+
+`aud` names the revoking client: the party the acknowledgement was
+issued to, its original recipient — not whoever later presents it.
+Expected: verification takes the expected revoking client as an input
+independent of the presenter; a third party verifying a relayed
+acknowledgement checks the signature and that `aud` is the revoking
+client it expects, and presenter identity is out of band, not a claim.
+Nothing in the artefact names or authenticates a presenter.
+
+## (c) Integer times
+
+All NumericDate values are integers: `iat` and `toe` in every
+acknowledgement, the injected clock, and execution times given to the
+order command. Expected: the issuer never emits a float time; the
+verifier rejects a non-integer `iat` or `toe` even when the signature is
+valid; the order command rejects a non-integer execution time. The S2
+boundary at 1029.999 disappears — the last whole second before applied
+is 1029 — and the other boundaries are unchanged: exactly at the
+receipt time is between, exactly at the applied time is after applied,
+and with no applied acknowledgement the wording stays "after received,
+applied time unknown".
+
+## S7. Two-hop relay
+
+The revoking client passes its acknowledgements on to a second party —
+the resource owner it acted for, or a dispute handler — who verifies
+them with the authorization server's published keys. No new transport:
+the artefact is simply handed over, as in the demo's in-process model.
+
+- S7a. The relayed received acknowledgement verifies for the second
+  party when the expected audience is the original revoking client,
+  even though the presenter is not that client.
+- S7b. A relay that alters any byte of the SET fails verification at
+  the second hop.
+- S7c. The second party can order an execution from the two relayed
+  acknowledgements: t=1015 is between received and applied, with the
+  S2 boundaries unchanged.
+- S7d. A relayed acknowledgement checked against a different expected
+  revoking client is rejected on audience. Being handed the artefact
+  does not make the holder its audience.
