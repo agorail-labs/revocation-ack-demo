@@ -26,6 +26,8 @@ built to be argued with.
 Synthetic data and test keys only. In-process, no sockets, no network, an
 injected clock. Not a specification, and not production code.
 
+The requirements are also stated as an Internet-Draft: [draft-garg-oauth-revocation-acknowledgement-00](https://datatracker.ietf.org/doc/draft-garg-oauth-revocation-acknowledgement/).
+
 ## How it works
 
 ```mermaid

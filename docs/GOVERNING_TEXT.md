@@ -85,7 +85,10 @@ the token still exists".
    tokens all get the same 200, and only client-authentication failure
    and malformed requests error. This is a choice the RFC leaves open,
    and it is recorded as an open question rather than presented as
-   settled.
+   settled. The counter-argument: an acknowledgement issued for another
+   client's token attests a request the server did not act on, so a
+   party holding a token it does not own can obtain signed evidence of
+   a revocation request.
 3. **No nonce, no request identifier.** RFC 7009 defines `token` and
    `token_type_hint` and nothing a client can use to bind a response to
    its request. The demo adds a form parameter, `ack_nonce`, required
