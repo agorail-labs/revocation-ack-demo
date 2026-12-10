@@ -35,11 +35,11 @@ sequenceDiagram
     participant RS as Resource server
     C->>AS: POST /revoke  token, ack_nonce<br/>Accept: application/secevent+jwt
     Note over AS: authenticate client, check ownership<br/>(RFC 7009 2.1), invalidate here at once
-    AS-->>C: 200 + SET, state "received"<br/>received_at, nonce, token hash, txn
+    AS-->>C: 200 + SET, state "received"<br/>toe = receipt time, aud = client, nonce, token hash
     Note over RS: still accepts the token:<br/>propagation delay (RFC 7009 2.1)
     AS->>RS: revocation arrives, 30s later in the demo
     C->>AS: collect applied acknowledgement (txn)
-    AS-->>C: SET, state "applied", applied_at, same txn
+    AS-->>C: SET, state "applied", toe = applied time, same txn
     Note over C: keep both. Order any later<br/>execution against the two times.
 ```
 
@@ -56,18 +56,15 @@ One decoded example, synthetic:
   "header": {"alg": "ES256", "kid": "test-key-1", "typ": "secevent+jwt"},
   "claims": {
     "iss": "https://as.example.com",
-    "iat": 1000.0,
+    "iat": 1000,
     "jti": "ack-0002",
     "aud": "client-a",
     "txn": "txn-0001",
-    "toe": 1000.0,
+    "toe": 1000,
     "events": {
       "urn:example:oauth:revocation-acknowledgement": {
         "state": "received",
         "token_reference": "sha256:7c27e7bffc3357183235b92ea881951de643c2979df04f7b264425fe0bfd091e",
-        "received_at": 1000.0,
-        "received_by": "https://as.example.com",
-        "requested_by": "client-a",
         "nonce": "demo-nonce-1"
       }
     }
@@ -132,11 +129,13 @@ Two residues, asserted in the tests rather than hidden:
 | Invalid hint ignored | RFC 7009 §2.2 |
 | Event identifier is a URI, payload a JSON object | RFC 8417 §1.2, §2 |
 | `iss`, `iat`, `jti` always; `aud` always though only recommended | RFC 8417 §2.2 |
+| `aud` is the revoking client the acknowledgement is issued to — its original recipient, not whoever later presents it; a relayed ack is verified against the expected revoking client, presenter identity out of band | Profile choice (v0.2); R10 in `REQUIREMENTS.md` |
 | No `sub`; subject identified in the payload, by hash | RFC 8417 §2.2, §3 |
 | No `exp` | RFC 8417 §2.2, a SET is historical |
 | One event, never two logical events in one SET | RFC 8417 §2, §2.2 |
 | `txn` ties received and applied together | RFC 8417 §2.2 |
-| `toe` equals the attested time, checked | RFC 8417 §2.2 |
+| `toe` is the attested time: receipt time in the received ack, applied time in the applied ack; the two are paired by `txn` | RFC 8417 §2.2 |
+| All NumericDate values are integers; the verifier rejects float `iat`/`toe` | Profile choice (v0.2) |
 | `typ: secevent+jwt`, `application/secevent+jwt` | RFC 8417 §2.3 |
 | Signed although TLS would do for the connection | RFC 8417 §5.1, §6 (retained for audit) |
 | SET returned in the revocation response | RFC 8417 §5.2 defines no delivery; this is the demo's choice |
@@ -175,7 +174,26 @@ Scenarios: S1 revoke then use, rejected once applied. S2 the race, with
 boundaries defined. S3 replay against another token, nonce or audience.
 S4 tampering, wrong key, algorithm and typing confusion. S5 invalid and
 foreign tokens under both options, plus the applied-acknowledgement
-residue. S6 a client that ignores bodies, unchanged.
+residue. S6 a client that ignores bodies, unchanged. S7 the two-hop
+relay: the revoking client hands the artefacts to a second party, who
+verifies and orders from them.
+
+## Changes in 0.2.0
+
+- **Each fact once.** The v0.1 event payload duplicated the claims
+  (`received_at` = `toe`, `received_by` = `iss`, `requested_by` =
+  `aud`, and the applied ack restated the receipt time). The payload
+  now keeps only `state`, `token_reference` and `nonce`; times are
+  read from `toe` according to state, and the received and applied
+  acknowledgements are paired by `txn` and token reference.
+- **Audience means the revoking client.** `aud` names the party the
+  acknowledgement was issued to, not a later presenter — which is what
+  makes the S7 relay verifiable by a resource owner or dispute handler
+  without pretending the artefact was addressed to them.
+- **Integer times.** `iat`, `toe`, the clock and execution times are
+  whole seconds; float times are rejected, issuer- and verifier-side.
+- `REQUIREMENTS.md` is now Arjun Garg's requirements text (version 0.1,
+  10 December 2026), replacing the earlier one-page draft.
 
 ## Limits, stated plainly
 

@@ -190,14 +190,14 @@ hash.
 
 Three times could drift apart, so the demo fixes their relations:
 
-- `toe` is the time of the event attested: `received_at` in a "received"
-  acknowledgement, `applied_at` in an "applied" one. Always equal, by
-  construction and checked by the verifier.
+- `toe` is the time of the event attested: the receipt time in a
+  "received" acknowledgement, the applied time in an "applied" one.
 - `iat` is when the SET was issued. For "received" that is the same
   instant in this demo; for "applied" the acknowledgement can be
-  collected later than `applied_at`, so `iat >= toe`.
-- The event payload keeps the named fields (`received_at`, and
-  `applied_at` where present) because a reader of the kept artefact
-  should not have to know which state `toe` refers to. The duplication
-  is deliberate and the verifier rejects an acknowledgement where the
-  copies disagree.
+  collected later than the applied time, so `iat >= toe`, checked by
+  the verifier.
+- v0.1 also carried the named fields (`received_at`, `applied_at`) in
+  the event payload, as checked duplicates of `toe`. v0.2 removed
+  them: each fact now appears once, in the claims, and tools print
+  `toe` under its meaningful name according to the state. All three
+  values are integers (v0.2).

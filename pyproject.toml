@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "revocation-ack-demo"
-version = "0.1.0"
+version = "0.2.0"
 description = "A signed, timestamped acknowledgement for the party that revokes an OAuth token, without breaking RFC 7009 clients"
 readme = "README.md"
 requires-python = ">=3.11"
