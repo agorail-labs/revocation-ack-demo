@@ -35,8 +35,9 @@ lineage, admission fencing and closure states, and Section 11 defines
 Closure Receipt semantics while leaving the wire encoding to a future
 profile — a signed JWT, COSE object or SCITT statement. A receipt asserting
 CLOSED should carry the epoch, the declared scope, the status, request and
-closure times or monotonic sequence information, barrier and evidence
-digests, any unresolved paths, and the authorised issuer; unknown state
+closure times or monotonic sequence information, a barrier digest or
+identifier, an evidence digest or reference, any unresolved paths, and
+the authorised issuer; unknown state
 produces UNKNOWN or PARTIAL, never CLOSED. Delivery to the revoking party
 is not specified. The companion draft-watts-sink-attested-closure
 (experimental) adds per-sink COSE-signed epoch acknowledgements, so each
