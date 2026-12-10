@@ -44,20 +44,29 @@ def token_reference(token: str) -> str:
     return f"sha256:{digest}"
 
 
+def _integer_time(when: float) -> int:
+    """NumericDate values in this profile are integers (v0.2)."""
+    value = int(when)
+    if isinstance(when, bool) or value != when:
+        raise ValueError(f"time {when!r} is not a whole second")
+    return value
+
+
 class ManualClock:
-    """An injected clock. Tests move time; nothing sleeps."""
+    """An injected clock producing integer times. Tests move time;
+    nothing sleeps."""
 
-    def __init__(self, start: float = 1000.0) -> None:
-        self._now = float(start)
+    def __init__(self, start: int = 1000) -> None:
+        self._now = _integer_time(start)
 
-    def __call__(self) -> float:
+    def __call__(self) -> int:
         return self._now
 
-    def set(self, when: float) -> None:
-        self._now = float(when)
+    def set(self, when: int) -> None:
+        self._now = _integer_time(when)
 
-    def advance(self, seconds: float) -> None:
-        self._now += float(seconds)
+    def advance(self, seconds: int) -> None:
+        self._now += _integer_time(seconds)
 
 
 @dataclass
@@ -71,8 +80,8 @@ class Response:
 class _Token:
     client_id: str
     token_type: str
-    received_at: float | None = None
-    applied_at: float | None = None
+    received_at: int | None = None
+    applied_at: int | None = None
 
 
 @dataclass
@@ -81,8 +90,8 @@ class _Request:
     client_id: str
     reference: str
     nonce: str
-    received_at: float
-    applied_at: float | None  # set only where a revocation took effect
+    received_at: int
+    applied_at: int | None  # set only where a revocation took effect
     outcome: str
 
 
@@ -105,8 +114,8 @@ class AuthorizationServer:
         clients: dict[str, str] | None = None,
         signing_key: ec.EllipticCurvePrivateKey | None = None,
         kid: str = "test-key-1",
-        clock: Callable[[], float] | None = None,
-        propagation_delay: float = 30.0,
+        clock: Callable[[], int] | None = None,
+        propagation_delay: int = 30,
         include_outcome: bool = False,
     ) -> None:
         self.issuer = issuer
@@ -115,7 +124,7 @@ class AuthorizationServer:
         self._key = signing_key or ec.generate_private_key(ec.SECP256R1())
         self.kid = kid
         self.clock = clock or ManualClock()
-        self.propagation_delay = float(propagation_delay)
+        self.propagation_delay = _integer_time(propagation_delay)
         # Option A (receipt only) is the default. Option B adds an
         # outcome field and, with it, an oracle; see README.md.
         self.include_outcome = include_outcome
@@ -200,10 +209,10 @@ class AuthorizationServer:
                 f"{NONCE_PARAMETER} is required when an acknowledgement is requested",
             )
 
-        now = self.clock()
+        now = _integer_time(self.clock())
         record = self._tokens.get(token)
         own = record is not None and record.client_id == client_id
-        applied_at: float | None = None
+        applied_at: int | None = None
         if own and record.received_at is None:
             # Invalidation at this server is immediate (RFC 7009 2.1);
             # only the simulated resource server's knowledge lags.
@@ -248,24 +257,25 @@ class AuthorizationServer:
         return self._acknowledgement(request, state="applied")
 
     def _acknowledgement(self, request: _Request, *, state: str) -> str:
+        # v0.2: each fact appears once. The claims carry iss (the server
+        # that received the request), aud (the revoking client the
+        # acknowledgement is issued to) and toe (the time of the event
+        # attested: receipt for "received", applied for "applied"). The
+        # event payload keeps only what is event-specific.
         event: dict[str, Any] = {
             "state": state,
             "token_reference": request.reference,
-            "received_at": request.received_at,
-            "received_by": self.issuer,
-            "requested_by": request.client_id,
             "nonce": request.nonce,
         }
         toe = request.received_at
         if state == "applied":
             assert request.applied_at is not None
-            event["applied_at"] = request.applied_at
             toe = request.applied_at
         if self.include_outcome:
             event["outcome"] = request.outcome
         claims = {
             "iss": self.issuer,
-            "iat": self.clock(),
+            "iat": _integer_time(self.clock()),
             "jti": self._next_id("ack"),
             "aud": request.client_id,
             "txn": request.txn,

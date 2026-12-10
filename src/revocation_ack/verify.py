@@ -25,6 +25,14 @@ class VerificationError(ValueError):
     pass
 
 
+# Event-payload fields removed in v0.2: each duplicated a claim.
+_REMOVED_EVENT_FIELDS = ("received_at", "received_by", "requested_by", "applied_at")
+
+
+def _is_integer(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
 @dataclass
 class Acknowledgement:
     header: dict[str, Any]
@@ -36,13 +44,19 @@ class Acknowledgement:
         return self.event["state"]
 
     @property
-    def received_at(self) -> float:
-        return float(self.event["received_at"])
+    def attested_at(self) -> int:
+        """toe: receipt time for "received", applied time for "applied"."""
+        return int(self.claims["toe"])
 
     @property
-    def applied_at(self) -> float | None:
-        value = self.event.get("applied_at")
-        return None if value is None else float(value)
+    def received_at(self) -> int | None:
+        """The receipt time, on the received acknowledgement only."""
+        return self.attested_at if self.state == "received" else None
+
+    @property
+    def applied_at(self) -> int | None:
+        """The applied time, on the applied acknowledgement only."""
+        return self.attested_at if self.state == "applied" else None
 
     @property
     def token_reference(self) -> str:
@@ -80,26 +94,29 @@ def verify_acknowledgement(
     event = events[EVENT_URI]
     if not isinstance(event, dict):
         raise VerificationError("event payload must be a JSON object")
-    for field_name in ("state", "token_reference", "received_at", "received_by",
-                       "requested_by", "nonce"):
+    for field_name in ("state", "token_reference", "nonce"):
         if field_name not in event:
             raise VerificationError(f"missing event field {field_name!r}")
+    for field_name in _REMOVED_EVENT_FIELDS:
+        if field_name in event:
+            raise VerificationError(
+                f"event field {field_name!r} was removed in v0.2; the fact is a claim")
     if event["state"] not in ("received", "applied"):
         raise VerificationError(f"unknown state {event['state']!r}")
-    if event["state"] == "applied" and "applied_at" not in event:
-        raise VerificationError("an applied acknowledgement needs applied_at")
 
-    # The duplicated times must agree: toe is the attested event time.
-    attested = event["applied_at"] if event["state"] == "applied" else event["received_at"]
-    if float(claims["toe"]) != float(attested):
-        raise VerificationError("toe does not equal the attested event time")
-    if float(claims["iat"]) < float(claims["toe"]):
+    # v0.2: NumericDate values are integers, and toe is the one time.
+    for claim in ("iat", "toe"):
+        if not _is_integer(claims[claim]):
+            raise VerificationError(f"{claim} must be an integer NumericDate")
+    if claims["iat"] < claims["toe"]:
         raise VerificationError("iat is before the event it attests")
-    if event["state"] == "applied" and float(event["applied_at"]) < float(event["received_at"]):
-        raise VerificationError("applied_at is before received_at")
 
     if issuer is not None and claims["iss"] != issuer:
         raise VerificationError(f"issuer {claims['iss']!r} is not {issuer!r}")
+    # aud names the revoking client the acknowledgement was issued to,
+    # not whoever presents it now. A third party verifying a relayed
+    # acknowledgement passes the revoking client it expects; presenter
+    # identity is out of band and is not a claim (v0.2, scenario S7).
     if audience is not None and claims["aud"] != audience:
         raise VerificationError(f"audience {claims['aud']!r} is not {audience!r}")
     if nonce is not None and event["nonce"] != nonce:
@@ -110,36 +127,48 @@ def verify_acknowledgement(
 
 
 def classify(
-    execution_time: float,
+    execution_time: int,
     reference: str,
     received: Acknowledgement,
     applied: Acknowledgement | None = None,
 ) -> str:
     """Where an execution falls against the kept acknowledgements.
 
-    Boundaries: exactly at received_at is between (the request had been
-    received); exactly at applied_at is after applied (the resource
-    server knew). All times are only as comparable as the clocks that
-    produced them — RFC 8417 Section 5.3: time by itself will not
-    guarantee order.
+    Times come from `toe`: the received acknowledgement's toe is the
+    receipt time, the applied one's is the applied time, and the two are
+    paired by `txn` and token reference (v0.2: the applied
+    acknowledgement no longer restates the receipt time).
+
+    Boundaries: exactly at the receipt time is between (the request had
+    been received); exactly at the applied time is after applied (the
+    resource server knew). All times are only as comparable as the
+    clocks that produced them — RFC 8417 Section 5.3: time by itself
+    will not guarantee order.
     """
+    if not _is_integer(execution_time):
+        raise VerificationError("execution time must be an integer")
     if received.state != "received":
         raise VerificationError("the first acknowledgement must be the received one")
     if received.token_reference != reference:
         raise VerificationError("execution is for a different token reference")
+    received_at = received.received_at
+    assert received_at is not None
+    applied_at: int | None = None
     if applied is not None:
         if applied.state != "applied":
             raise VerificationError("the second acknowledgement must be the applied one")
         if applied.token_reference != reference or applied.txn != received.txn:
             raise VerificationError("acknowledgements are not for the same request")
-        if applied.received_at != received.received_at:
-            raise VerificationError("acknowledgements disagree on received_at")
+        applied_at = applied.applied_at
+        assert applied_at is not None
+        if applied_at < received_at:
+            raise VerificationError("applied time is before the receipt time")
 
-    when = float(execution_time)
-    if when < received.received_at:
+    when = execution_time
+    if when < received_at:
         return BEFORE_RECEIVED
-    if applied is None or applied.applied_at is None:
+    if applied_at is None:
         return AFTER_RECEIVED_APPLIED_UNKNOWN
-    if when < applied.applied_at:
+    if when < applied_at:
         return BETWEEN
     return AFTER_APPLIED

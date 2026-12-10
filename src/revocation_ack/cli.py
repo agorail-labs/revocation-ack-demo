@@ -68,6 +68,8 @@ def _demo(args: argparse.Namespace) -> int:
     (out / "applied.jwt").write_text((applied or "") + "\n")
     print(f"synthetic example in {out}: received_at=1000 applied_at=1030 "
           f"txn={received.txn} token_reference={received.token_reference}")
+    # Times are the toe of each acknowledgement, printed under their
+    # meaningful names (v0.2).
     print(json.dumps({"header": received.header, "claims": received.claims}, indent=2))
     return 0
 
@@ -82,7 +84,8 @@ def _verify(args: argparse.Namespace) -> int:
     print(f"  audience      {ack.claims['aud']}")
     print(f"  txn           {ack.txn}")
     print(f"  token         {ack.token_reference}")
-    print(f"  received_at   {ack.received_at}")
+    if ack.received_at is not None:
+        print(f"  received_at   {ack.received_at}")
     if ack.applied_at is not None:
         print(f"  applied_at    {ack.applied_at}")
     print(f"  iat / toe     {ack.claims['iat']} / {ack.claims['toe']}")
@@ -122,7 +125,8 @@ def main(argv: list[str] | None = None) -> int:
     order.add_argument("--jwks", required=True)
     order.add_argument("--received", required=True)
     order.add_argument("--applied")
-    order.add_argument("--execution-time", type=float, required=True)
+    order.add_argument("--execution-time", type=int, required=True,
+                       help="integer seconds since the epoch (v0.2)")
     order.add_argument("--token")
     order.add_argument("--token-reference")
     order.set_defaults(func=_order)

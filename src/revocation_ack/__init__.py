@@ -7,4 +7,4 @@ __all__ = [
     "EVENT_URI", "MEDIA_TYPE", "AuthorizationServer", "ManualClock",
     "VerificationError", "classify", "token_reference", "verify_acknowledgement",
 ]
-__version__ = "0.1.0"
+__version__ = "0.2.0"

@@ -1,16 +1,16 @@
-"""S1-S6, against EXPECTED.md, which was written first."""
+"""S1-S7, against EXPECTED.md, which was written first."""
 
 import json
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric import ec
 
-from conftest import basic, make_server, revoke
+from conftest import TEST_KEY, basic, make_server, revoke
 from revocation_ack import (
     EVENT_URI, MEDIA_TYPE, AuthorizationServer, ManualClock,
     VerificationError, classify, token_reference, verify_acknowledgement,
 )
-from revocation_ack.jws import b64u_decode, b64u_encode, decode_unverified
+from revocation_ack.jws import b64u_decode, b64u_encode, decode_unverified, sign
 from revocation_ack.verify import (
     AFTER_APPLIED, AFTER_RECEIVED_APPLIED_UNKNOWN, BEFORE_RECEIVED, BETWEEN,
 )
@@ -41,11 +41,14 @@ def test_s1_revoke_then_use_rejected_once_applied(server, clock):
     )
     assert ack.header == {"alg": "ES256", "typ": "secevent+jwt", "kid": "test-key-1"}
     assert ack.state == "received"
+    # v0.2: the receipt time is toe, read under its meaningful name;
+    # the revoking client is aud, the receiving server iss. The event
+    # payload carries none of them.
     assert ack.received_at == 1000
     assert ack.applied_at is None
     assert ack.claims["toe"] == ack.claims["iat"] == 1000
-    assert ack.event["requested_by"] == "client-a"
-    assert ack.event["received_by"] == "https://as.example.com"
+    assert type(ack.claims["toe"]) is int and type(ack.claims["iat"]) is int
+    assert sorted(ack.event) == ["nonce", "state", "token_reference"]
     assert "exp" not in ack.claims and "outcome" not in ack.event
 
     clock.set(1010)
@@ -57,7 +60,10 @@ def test_s1_revoke_then_use_rejected_once_applied(server, clock):
     clock.set(1045)  # collected late; iat moves, toe does not
     applied = verify_acknowledgement(server.collect_applied(ack.txn), server.jwks())
     assert applied.state == "applied"
-    assert (applied.received_at, applied.applied_at) == (1000, 1030)
+    # v0.2: the applied acknowledgement states only the applied time
+    # (its toe); it no longer restates the receipt time.
+    assert applied.received_at is None and applied.applied_at == 1030
+    assert sorted(applied.event) == ["nonce", "state", "token_reference"]
     assert applied.claims["toe"] == 1030 and applied.claims["iat"] == 1045
     assert applied.txn == ack.txn
     assert applied.event["nonce"] == "nonce-1"
@@ -70,7 +76,7 @@ def test_s1_revoke_then_use_rejected_once_applied(server, clock):
     (999, BEFORE_RECEIVED),
     (1000, BETWEEN),      # the request had been received
     (1015, BETWEEN),
-    (1029.999, BETWEEN),
+    (1029, BETWEEN),      # v0.2: integer times; no fractional boundary
     (1030, AFTER_APPLIED),  # the resource server knew
     (1031, AFTER_APPLIED),
 ])
@@ -91,6 +97,34 @@ def test_s2_execution_for_another_token_is_not_classified(server, clock):
     _, received, applied = received_and_applied(server, clock)
     with pytest.raises(VerificationError):
         classify(1015, token_reference("synthetic-token-b"), received, applied)
+
+
+# (c) integer times ---------------------------------------------------------
+
+def _hand_signed_ack(toe, iat):
+    claims = {
+        "iss": "https://as.example.com", "iat": iat, "jti": "ack-hand",
+        "aud": "client-a", "txn": "txn-hand", "toe": toe,
+        "events": {EVENT_URI: {"state": "received", "token_reference": REF,
+                               "nonce": "nonce-1"}},
+    }
+    return sign(claims, TEST_KEY, "test-key-1")
+
+
+def test_integer_times_enforced(server):
+    jwks = server.jwks()
+    # Properly signed, but a float NumericDate: rejected in v0.2.
+    with pytest.raises(VerificationError, match="integer"):
+        verify_acknowledgement(_hand_signed_ack(1000.0, 1000), jwks)
+    with pytest.raises(VerificationError, match="integer"):
+        verify_acknowledgement(_hand_signed_ack(1000, 1000.5), jwks)
+    assert verify_acknowledgement(_hand_signed_ack(1000, 1000), jwks)
+
+
+def test_integer_execution_time_enforced(server, clock):
+    _, received, applied = received_and_applied(server, clock)
+    with pytest.raises(VerificationError, match="integer"):
+        classify(1015.5, REF, received, applied)
 
 
 # S3 -----------------------------------------------------------------------
@@ -120,8 +154,7 @@ def _resign_nothing(compact, mutate):
 
 def test_s4_tampered_payload_rejected(server):
     body = revoke(server).body
-    earlier = _resign_nothing(
-        body, lambda c: c["events"][EVENT_URI].update(received_at=1))
+    earlier = _resign_nothing(body, lambda c: c.update(toe=1))
     with pytest.raises(VerificationError, match="signature"):
         verify_acknowledgement(earlier, server.jwks())
 
@@ -234,6 +267,52 @@ def test_s6_asking_without_a_nonce_revokes_nothing(server, clock):
     assert response.status == 400
     clock.set(5000)
     assert server.resource_server_accepts(TOKEN)
+
+
+# S7 -----------------------------------------------------------------------
+
+def test_s7a_relayed_ack_verifies_for_a_second_party(server):
+    """Hop 1: client-a revokes and keeps the ack. Hop 2: client-a hands
+    the artefact to the resource owner it acted for, who verifies it
+    with the server's published keys. The expected audience is the
+    revoking client, client-a — not the presenter, who is not named
+    anywhere in the artefact."""
+    body = revoke(server).body
+    relayed = verify_acknowledgement(
+        body, server.jwks(), issuer="https://as.example.com",
+        audience="client-a", nonce="nonce-1", reference=REF,
+    )
+    assert relayed.claims["aud"] == "client-a"
+    assert relayed.received_at == 1000
+
+
+def test_s7b_altered_relay_fails_at_the_second_hop(server):
+    body = revoke(server).body
+    head, payload, signature = body.split(".")
+    altered = f"{head}.{payload[:-1]}{'A' if payload[-1] != 'A' else 'B'}.{signature}"
+    with pytest.raises(VerificationError):
+        verify_acknowledgement(altered, server.jwks(), audience="client-a")
+
+
+def test_s7c_second_party_can_order_from_relayed_acks(server, clock):
+    _, received, applied = received_and_applied(server, clock)
+    # Both artefacts relayed; the second party classifies with the
+    # same boundaries as S2.
+    assert classify(999, REF, received, applied) == BEFORE_RECEIVED
+    assert classify(1000, REF, received, applied) == BETWEEN
+    assert classify(1015, REF, received, applied) == BETWEEN
+    assert classify(1030, REF, received, applied) == AFTER_APPLIED
+
+
+def test_s7d_relayed_ack_is_not_addressed_to_its_holder(server):
+    body = revoke(server).body
+    # Presented as if issued to the holder (or to any other client):
+    # rejected on audience. Holding the artefact does not make the
+    # holder its audience.
+    with pytest.raises(VerificationError, match="audience"):
+        verify_acknowledgement(body, server.jwks(), audience="client-b")
+    with pytest.raises(VerificationError, match="audience"):
+        verify_acknowledgement(body, server.jwks(), audience="resource-owner")
 
 
 # Errors that stay errors --------------------------------------------------
