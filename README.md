@@ -211,3 +211,7 @@ these timestamps alone; see the open question on time precision and
 sequence numbers in `REQUIREMENTS.md`.
 
 Apache-2.0. Arjun Garg.
+
+## Test vectors
+
+`vectors/test-vectors-expanded.json` contains 33 experimental cases and setup information for the arrangement described in Appendix A of [draft-garg-oauth-revocation-acknowledgement-02](https://datatracker.ietf.org/doc/draft-garg-oauth-revocation-acknowledgement/02/). The export includes examples from the demonstration and additional constructed cases, with their origins identified. It is a companion to the original twelve-case export. The cases are for independent implementation experiments, not a conformance suite or evidence of interoperability. Expected results describe the pinned Python experiment; they settle none of the draft's open issues. The included private scalar, public verification key and credentials are synthetic public test material only; never use or trust them outside these experiments.

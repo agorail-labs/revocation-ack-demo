@@ -1,0 +1,1154 @@
+{
+ "meta": {
+  "vectors_version": "2.0-expanded (additive; the 1.0 twelve-vector file test-vectors.json is unchanged)",
+  "generated": "2026-12-13",
+  "generated_by": "actual runs of the demo code at the pinned commit; no demo code was changed",
+  "source_repo": "agorail-labs/revocation-ack-demo",
+  "source_commit": "52d0285",
+  "specification": "REVIEW_RESULT_14_track1.md section 2F, items 1-6",
+  "description": "Illustrative behavioural cases for independent implementation experiments. NOT a complete interoperability suite, NOT evidence of a second implementation or of interoperability. This is a companion to the original twelve-case export, not a reproduction of every original case. Expected results and error messages describe the pinned Python experiment, not normative OAuth requirements or conformance criteria.",
+  "synthetic_data": "All tokens, clients, secrets, keys and times are synthetic test fixtures from the demo's own test suite.",
+  "open_issue_notes": [
+   "Token-reference construction remains open; the domain-separated construction in item 2F-2 vectors is the experiment's choice and does not replace R3.",
+   "Nonce handling is a presence-only test convention; no nonce-validity, freshness or single-use policy is selected.",
+   "Failure to issue: this export deliberately contains NO 503 conformance vector; the demonstration implements no 503 path and no behaviour for failure to issue is selected.",
+   "Treatment of a known foreign token remains open; the 200 uniformity cases are a privacy-oriented test choice.",
+   "collect_applied is an in-process simulation method, not an HTTP endpoint, delivery protocol, or a second normative acknowledgement."
+  ],
+  "validation": {
+   "validated": "2026-12-13",
+   "method": "Exported file re-loaded independently of the generator; every genuine compact JWS verified against the JWKS carried in this export (setup.jwks or the vector's own JWKS); every tamper artifact re-run through the demo verifier and rejected; every hash preimage recomputed from preimage_hex.",
+   "json_parses": true,
+   "origin_label_on_every_vector": true,
+   "full_verifier_accepted_artifacts": 9,
+   "full_verifier_rejected_as_stated_artifacts": 14,
+   "hash_preimages_recomputed": [
+    "X-HASH-token-a",
+    "X-HASH-token-b",
+    "X-HASH-no-such-token"
+   ],
+   "collect_applied_pairing_checked": [
+    "X-COLLECT-late-1045",
+    "X-COLLECT-at-1030"
+   ],
+   "result": "PASSED"
+  }
+ },
+ "setup": {
+  "description": "Self-contained setup per section 2F item 1. Every vector in this export runs against a FRESH server built from this setup, unless its own sequence says otherwise.",
+  "request_defaults": "Unless a vector states otherwise, an abbreviated HTTP revocation request is POST /revoke with application/x-www-form-urlencoded Content-Type, Basic authentication as client-a, token=synthetic-token-a, Accept: application/secevent+jwt and ack_nonce=nonce-1, on a fresh server at t=1000. A vector's explicit request, field, header or sequence overrides these defaults. For request_body, use the supplied body verbatim; do not fill in a missing nonce. For X-S6-accept-wildcard, X-S6-accept-absent and X-S6-accept-unrelated send token only, no ack_nonce; null Accept means omit the header. For X-COLLECT-late-1045, X-COLLECT-at-1030 and the early collection case in X-COLLECT-none-cases, first perform the canonical successful received request at t=1000, then advance to the stated collection time and use the resulting txn; the unknown txn probe uses an identifier not issued in that run.",
+  "verification_context_defaults": "For the X-CTX cases use issuer=https://as.example.com, audience=client-a, nonce=nonce-1, reference=the X-HASH-token-a reference and state=received, overriding only fields explicitly listed in expected_context. A fresh genuine receipt is not needed; verify the supplied artifact. The repeat case deliberately verifies the identical artifact twice.",
+  "issuer": "https://as.example.com",
+  "event_uri": "urn:example:oauth:revocation-acknowledgement",
+  "media_type": "application/secevent+jwt",
+  "clock": {
+   "type": "injected manual clock",
+   "start": 1000,
+   "propagation_delay_s": 30
+  },
+  "clients": {
+   "client-a": {
+    "secret": "test-secret-a",
+    "note": "synthetic test credential from tests/conftest.py"
+   },
+   "client-b": {
+    "secret": "test-secret-b",
+    "note": "synthetic test credential from tests/conftest.py"
+   }
+  },
+  "client_authentication": {
+   "scheme": "HTTP Basic",
+   "example_header_for_client_a": "Basic Y2xpZW50LWE6dGVzdC1zZWNyZXQtYQ==",
+   "actual_value_note": "This is the executable header value for the synthetic credentials above, not a label."
+  },
+  "form_encoding": {
+   "content_type": "application/x-www-form-urlencoded",
+   "canonical_request_body": "token=synthetic-token-a&ack_nonce=nonce-1",
+   "fields": {
+    "token": "the token value being revoked",
+    "ack_nonce": "client-supplied nonce parameter; required by this experiment when a receipt is requested (presence check only - see open_issue_notes)"
+   }
+  },
+  "token_store_initial": {
+   "synthetic-token-a": "client-a",
+   "synthetic-token-b": "client-b"
+  },
+  "jwks": {
+   "keys": [
+    {
+     "kty": "EC",
+     "crv": "P-256",
+     "x": "9ycBkUUmjSsHQqQXEbDOI9XN4PGaC6WazxpIaidm-d0",
+     "y": "0Owhv3XaswsjAIq0Exk7yS46z5C_LCGiClfdRuYPlcw",
+     "kid": "test-key-1",
+     "use": "sig",
+     "alg": "ES256"
+    }
+   ]
+  },
+  "test_signing_key": {
+   "kid": "test-key-1",
+   "derivation": "EC P-256 private key derived from the fixed synthetic scalar in tests/conftest.py",
+   "private_scalar_hex": "5eed5eed5eed5eed5eed5eed5eed5eed5eed5eed5eed5eed5eed5eed5eed5eed",
+   "warning": "TEST ONLY. This scalar is published in the demo's own test file precisely so receipts are reproducible. Never use it for real signing. Verification of every vector in this export needs only the public JWKS above; the scalar is included only for testing production of receipts, as section 2F item 1 permits."
+  },
+  "identifiers_note": "txn and jti values (txn-0001, ack-0002, ...) are deterministic per-run counters in this demonstration run. They are documented per run, not universal fixed IDs: a different sequence of requests produces different values."
+ },
+ "vectors": [
+  {
+   "id": "X-S1-received-real-jws",
+   "item": "2F-1",
+   "title": "Self-contained positive case: one real compact signed JWS",
+   "origin": {
+    "kind": "generated_from_demo_run",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "source_test": "test_s1_revoke_then_use_rejected_once_applied",
+    "in_pinned_suite": true
+   },
+   "setup_ref": "setup",
+   "request": {
+    "method": "POST",
+    "path": "/revoke",
+    "headers": {
+     "Authorization": "Basic Y2xpZW50LWE6dGVzdC1zZWNyZXQtYQ==",
+     "Accept": "application/secevent+jwt",
+     "Content-Type": "application/x-www-form-urlencoded"
+    },
+    "body": "token=synthetic-token-a&ack_nonce=nonce-1"
+   },
+   "expected": {
+    "status": 200,
+    "content_type": "application/secevent+jwt",
+    "compact_jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qta2V5LTEiLCJ0eXAiOiJzZWNldmVudCtqd3QifQ.eyJhdWQiOiJjbGllbnQtYSIsImV2ZW50cyI6eyJ1cm46ZXhhbXBsZTpvYXV0aDpyZXZvY2F0aW9uLWFja25vd2xlZGdlbWVudCI6eyJub25jZSI6Im5vbmNlLTEiLCJzdGF0ZSI6InJlY2VpdmVkIiwidG9rZW5fcmVmZXJlbmNlIjoic2hhMjU2OjdjMjdlN2JmZmMzMzU3MTgzMjM1YjkyZWE4ODE5NTFkZTY0M2MyOTc5ZGYwNGY3YjI2NDQyNWZlMGJmZDA5MWUifX0sImlhdCI6MTAwMCwiaXNzIjoiaHR0cHM6Ly9hcy5leGFtcGxlLmNvbSIsImp0aSI6ImFjay0wMDAyIiwidG9lIjoxMDAwLCJ0eG4iOiJ0eG4tMDAwMSJ9.17eHZ3d2BBRCrAAQPb0pfKikBwE_7jaPKr1Sc76gT-8-Qdo4IxWlbZ1MtoI-ePIiTLorRRvYTYotjGwrczTNKA",
+    "decoded": {
+     "header": {
+      "alg": "ES256",
+      "kid": "test-key-1",
+      "typ": "secevent+jwt"
+     },
+     "claims": {
+      "aud": "client-a",
+      "events": {
+       "urn:example:oauth:revocation-acknowledgement": {
+        "nonce": "nonce-1",
+        "state": "received",
+        "token_reference": "sha256:7c27e7bffc3357183235b92ea881951de643c2979df04f7b264425fe0bfd091e"
+       }
+      },
+      "iat": 1000,
+      "iss": "https://as.example.com",
+      "jti": "ack-0002",
+      "toe": 1000,
+      "txn": "txn-0001"
+     }
+    },
+    "verification": "Verify the signature against setup.jwks; do NOT require byte-equality with a newly generated ES256 signature (ECDSA signatures are not unique).",
+    "full_context_verification": "accepted"
+   }
+  },
+  {
+   "id": "X-HASH-token-a",
+   "item": "2F-2",
+   "title": "Exact token-reference hash preimage for 'synthetic-token-a'",
+   "origin": {
+    "kind": "generated_from_demo_run",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "source_test": "src/revocation_ack/server.py token_reference(); token-a digest independently recomputed in Review 14",
+    "in_pinned_suite": false,
+    "basis": "pinned source function; reference construction also exercised by existing tests"
+   },
+   "construction": {
+    "domain_D": "ASCII bytes of 'urn:example:oauth:revocation-acknowledgement:token-reference' followed by a single zero byte (0x00)",
+    "domain_D_hex": "75726e3a6578616d706c653a6f617574683a7265766f636174696f6e2d61636b6e6f776c656467656d656e743a746f6b656e2d7265666572656e636500",
+    "token_T": "UTF-8 bytes of the decoded token form-parameter value",
+    "preimage": "D || T",
+    "preimage_hex": "75726e3a6578616d706c653a6f617574683a7265766f636174696f6e2d61636b6e6f776c656467656d656e743a746f6b656e2d7265666572656e63650073796e7468657469632d746f6b656e2d61",
+    "hash": "SHA-256",
+    "reference": "the literal string 'sha256:' followed by the lowercase hexadecimal encoding of the digest"
+   },
+   "token": "synthetic-token-a",
+   "digest_hex": "7c27e7bffc3357183235b92ea881951de643c2979df04f7b264425fe0bfd091e",
+   "token_reference": "sha256:7c27e7bffc3357183235b92ea881951de643c2979df04f7b264425fe0bfd091e",
+   "open_issue_note": "This domain-separated construction is the experiment's choice. It is NOT the base64url SHA-256 construction of R3 / RFC 9449 s4.2; the token-reference construction remains an open issue and this vector does not settle it."
+  },
+  {
+   "id": "X-HASH-token-b",
+   "item": "2F-2",
+   "title": "Exact token-reference hash preimage for 'synthetic-token-b'",
+   "origin": {
+    "kind": "generated_from_demo_run",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "source_test": "src/revocation_ack/server.py token_reference(); additional explicit hash case generated for this export",
+    "in_pinned_suite": false,
+    "basis": "pinned source function; reference construction also exercised by existing tests"
+   },
+   "construction": {
+    "domain_D": "ASCII bytes of 'urn:example:oauth:revocation-acknowledgement:token-reference' followed by a single zero byte (0x00)",
+    "domain_D_hex": "75726e3a6578616d706c653a6f617574683a7265766f636174696f6e2d61636b6e6f776c656467656d656e743a746f6b656e2d7265666572656e636500",
+    "token_T": "UTF-8 bytes of the decoded token form-parameter value",
+    "preimage": "D || T",
+    "preimage_hex": "75726e3a6578616d706c653a6f617574683a7265766f636174696f6e2d61636b6e6f776c656467656d656e743a746f6b656e2d7265666572656e63650073796e7468657469632d746f6b656e2d62",
+    "hash": "SHA-256",
+    "reference": "the literal string 'sha256:' followed by the lowercase hexadecimal encoding of the digest"
+   },
+   "token": "synthetic-token-b",
+   "digest_hex": "340047250bf4324ba764cbb53ddb3b0890e49fda1bf44ec572c69bc74c00102b",
+   "token_reference": "sha256:340047250bf4324ba764cbb53ddb3b0890e49fda1bf44ec572c69bc74c00102b",
+   "open_issue_note": "This domain-separated construction is the experiment's choice. It is NOT the base64url SHA-256 construction of R3 / RFC 9449 s4.2; the token-reference construction remains an open issue and this vector does not settle it."
+  },
+  {
+   "id": "X-HASH-no-such-token",
+   "item": "2F-2",
+   "title": "Exact token-reference hash preimage for 'no-such-token'",
+   "origin": {
+    "kind": "generated_from_demo_run",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "source_test": "src/revocation_ack/server.py token_reference(); additional explicit hash case generated for this export",
+    "in_pinned_suite": false,
+    "basis": "pinned source function; reference construction also exercised by existing tests"
+   },
+   "construction": {
+    "domain_D": "ASCII bytes of 'urn:example:oauth:revocation-acknowledgement:token-reference' followed by a single zero byte (0x00)",
+    "domain_D_hex": "75726e3a6578616d706c653a6f617574683a7265766f636174696f6e2d61636b6e6f776c656467656d656e743a746f6b656e2d7265666572656e636500",
+    "token_T": "UTF-8 bytes of the decoded token form-parameter value",
+    "preimage": "D || T",
+    "preimage_hex": "75726e3a6578616d706c653a6f617574683a7265766f636174696f6e2d61636b6e6f776c656467656d656e743a746f6b656e2d7265666572656e6365006e6f2d737563682d746f6b656e",
+    "hash": "SHA-256",
+    "reference": "the literal string 'sha256:' followed by the lowercase hexadecimal encoding of the digest"
+   },
+   "token": "no-such-token",
+   "digest_hex": "d342305c81ecd88dd3535439eefd2fc6776c09fdfe857cf73b0e43638d650d5f",
+   "token_reference": "sha256:d342305c81ecd88dd3535439eefd2fc6776c09fdfe857cf73b0e43638d650d5f",
+   "open_issue_note": "This domain-separated construction is the experiment's choice. It is NOT the base64url SHA-256 construction of R3 / RFC 9449 s4.2; the token-reference construction remains an open issue and this vector does not settle it."
+  },
+  {
+   "id": "X-CTX-token-mismatch",
+   "item": "2F-3",
+   "title": "Expected token is synthetic-token-b: token-reference mismatch",
+   "origin": {
+    "kind": "generated_from_demo_run",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "source_test": "test_s3_replay_for_a_different_token_or_request",
+    "in_pinned_suite": true
+   },
+   "setup_ref": "setup",
+   "compact_jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qta2V5LTEiLCJ0eXAiOiJzZWNldmVudCtqd3QifQ.eyJhdWQiOiJjbGllbnQtYSIsImV2ZW50cyI6eyJ1cm46ZXhhbXBsZTpvYXV0aDpyZXZvY2F0aW9uLWFja25vd2xlZGdlbWVudCI6eyJub25jZSI6Im5vbmNlLTEiLCJzdGF0ZSI6InJlY2VpdmVkIiwidG9rZW5fcmVmZXJlbmNlIjoic2hhMjU2OjdjMjdlN2JmZmMzMzU3MTgzMjM1YjkyZWE4ODE5NTFkZTY0M2MyOTc5ZGYwNGY3YjI2NDQyNWZlMGJmZDA5MWUifX0sImlhdCI6MTAwMCwiaXNzIjoiaHR0cHM6Ly9hcy5leGFtcGxlLmNvbSIsImp0aSI6ImFjay0wMDAyIiwidG9lIjoxMDAwLCJ0eG4iOiJ0eG4tMDAwMSJ9.17eHZ3d2BBRCrAAQPb0pfKikBwE_7jaPKr1Sc76gT-8-Qdo4IxWlbZ1MtoI-ePIiTLorRRvYTYotjGwrczTNKA",
+   "expected_context": {
+    "reference": "sha256:340047250bf4324ba764cbb53ddb3b0890e49fda1bf44ec572c69bc74c00102b"
+   },
+   "expected_result": "rejected",
+   "observed_error": "token reference does not match"
+  },
+  {
+   "id": "X-CTX-nonce-mismatch",
+   "item": "2F-3",
+   "title": "Expected nonce is nonce-2: nonce mismatch",
+   "origin": {
+    "kind": "generated_from_demo_run",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "source_test": "test_s3_replay_for_a_different_token_or_request",
+    "in_pinned_suite": true
+   },
+   "setup_ref": "setup",
+   "compact_jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qta2V5LTEiLCJ0eXAiOiJzZWNldmVudCtqd3QifQ.eyJhdWQiOiJjbGllbnQtYSIsImV2ZW50cyI6eyJ1cm46ZXhhbXBsZTpvYXV0aDpyZXZvY2F0aW9uLWFja25vd2xlZGdlbWVudCI6eyJub25jZSI6Im5vbmNlLTEiLCJzdGF0ZSI6InJlY2VpdmVkIiwidG9rZW5fcmVmZXJlbmNlIjoic2hhMjU2OjdjMjdlN2JmZmMzMzU3MTgzMjM1YjkyZWE4ODE5NTFkZTY0M2MyOTc5ZGYwNGY3YjI2NDQyNWZlMGJmZDA5MWUifX0sImlhdCI6MTAwMCwiaXNzIjoiaHR0cHM6Ly9hcy5leGFtcGxlLmNvbSIsImp0aSI6ImFjay0wMDAyIiwidG9lIjoxMDAwLCJ0eG4iOiJ0eG4tMDAwMSJ9.17eHZ3d2BBRCrAAQPb0pfKikBwE_7jaPKr1Sc76gT-8-Qdo4IxWlbZ1MtoI-ePIiTLorRRvYTYotjGwrczTNKA",
+   "expected_context": {
+    "nonce": "nonce-2"
+   },
+   "expected_result": "rejected",
+   "observed_error": "nonce does not bind this acknowledgement to the request"
+  },
+  {
+   "id": "X-CTX-audience-mismatch",
+   "item": "2F-3",
+   "title": "Expected audience is client-b: audience mismatch",
+   "origin": {
+    "kind": "generated_from_demo_run",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "source_test": "test_s3_replay_for_a_different_token_or_request",
+    "in_pinned_suite": true
+   },
+   "setup_ref": "setup",
+   "compact_jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qta2V5LTEiLCJ0eXAiOiJzZWNldmVudCtqd3QifQ.eyJhdWQiOiJjbGllbnQtYSIsImV2ZW50cyI6eyJ1cm46ZXhhbXBsZTpvYXV0aDpyZXZvY2F0aW9uLWFja25vd2xlZGdlbWVudCI6eyJub25jZSI6Im5vbmNlLTEiLCJzdGF0ZSI6InJlY2VpdmVkIiwidG9rZW5fcmVmZXJlbmNlIjoic2hhMjU2OjdjMjdlN2JmZmMzMzU3MTgzMjM1YjkyZWE4ODE5NTFkZTY0M2MyOTc5ZGYwNGY3YjI2NDQyNWZlMGJmZDA5MWUifX0sImlhdCI6MTAwMCwiaXNzIjoiaHR0cHM6Ly9hcy5leGFtcGxlLmNvbSIsImp0aSI6ImFjay0wMDAyIiwidG9lIjoxMDAwLCJ0eG4iOiJ0eG4tMDAwMSJ9.17eHZ3d2BBRCrAAQPb0pfKikBwE_7jaPKr1Sc76gT-8-Qdo4IxWlbZ1MtoI-ePIiTLorRRvYTYotjGwrczTNKA",
+   "expected_context": {
+    "audience": "client-b"
+   },
+   "expected_result": "rejected",
+   "observed_error": "audience 'client-a' is not 'client-b'"
+  },
+  {
+   "id": "X-CTX-correct-context",
+   "item": "2F-3",
+   "title": "Correct context (issuer, audience, nonce, token reference): accepted",
+   "origin": {
+    "kind": "generated_from_demo_run",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "source_test": "test_s3_replay_for_a_different_token_or_request",
+    "in_pinned_suite": true
+   },
+   "setup_ref": "setup",
+   "compact_jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qta2V5LTEiLCJ0eXAiOiJzZWNldmVudCtqd3QifQ.eyJhdWQiOiJjbGllbnQtYSIsImV2ZW50cyI6eyJ1cm46ZXhhbXBsZTpvYXV0aDpyZXZvY2F0aW9uLWFja25vd2xlZGdlbWVudCI6eyJub25jZSI6Im5vbmNlLTEiLCJzdGF0ZSI6InJlY2VpdmVkIiwidG9rZW5fcmVmZXJlbmNlIjoic2hhMjU2OjdjMjdlN2JmZmMzMzU3MTgzMjM1YjkyZWE4ODE5NTFkZTY0M2MyOTc5ZGYwNGY3YjI2NDQyNWZlMGJmZDA5MWUifX0sImlhdCI6MTAwMCwiaXNzIjoiaHR0cHM6Ly9hcy5leGFtcGxlLmNvbSIsImp0aSI6ImFjay0wMDAyIiwidG9lIjoxMDAwLCJ0eG4iOiJ0eG4tMDAwMSJ9.17eHZ3d2BBRCrAAQPb0pfKikBwE_7jaPKr1Sc76gT-8-Qdo4IxWlbZ1MtoI-ePIiTLorRRvYTYotjGwrczTNKA",
+   "expected_context": {
+    "issuer": "https://as.example.com",
+    "audience": "client-a",
+    "nonce": "nonce-1",
+    "reference": "sha256:7c27e7bffc3357183235b92ea881951de643c2979df04f7b264425fe0bfd091e"
+   },
+   "expected_result": "accepted",
+   "verified_claims": {
+    "aud": "client-a",
+    "events": {
+     "urn:example:oauth:revocation-acknowledgement": {
+      "nonce": "nonce-1",
+      "state": "received",
+      "token_reference": "sha256:7c27e7bffc3357183235b92ea881951de643c2979df04f7b264425fe0bfd091e"
+     }
+    },
+    "iat": 1000,
+    "iss": "https://as.example.com",
+    "jti": "ack-0002",
+    "toe": 1000,
+    "txn": "txn-0001"
+   },
+   "note": "Expanded full-context assertion based on S3 and the full-context positive checks in S1/S7; not a verbatim S3 assertion."
+  },
+  {
+   "id": "X-CTX-wrong-issuer",
+   "item": "2F-3",
+   "title": "Explicit wrong issuer: rejected",
+   "origin": {
+    "kind": "new_case_constructed_for_this_export",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "basis": "issuer comparison branch in src/revocation_ack/verify.py (verify_acknowledgement, issuer parameter); optional case per section 2F item 3 - no pinned test covers this branch",
+    "in_pinned_suite": false
+   },
+   "setup_ref": "setup",
+   "compact_jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qta2V5LTEiLCJ0eXAiOiJzZWNldmVudCtqd3QifQ.eyJhdWQiOiJjbGllbnQtYSIsImV2ZW50cyI6eyJ1cm46ZXhhbXBsZTpvYXV0aDpyZXZvY2F0aW9uLWFja25vd2xlZGdlbWVudCI6eyJub25jZSI6Im5vbmNlLTEiLCJzdGF0ZSI6InJlY2VpdmVkIiwidG9rZW5fcmVmZXJlbmNlIjoic2hhMjU2OjdjMjdlN2JmZmMzMzU3MTgzMjM1YjkyZWE4ODE5NTFkZTY0M2MyOTc5ZGYwNGY3YjI2NDQyNWZlMGJmZDA5MWUifX0sImlhdCI6MTAwMCwiaXNzIjoiaHR0cHM6Ly9hcy5leGFtcGxlLmNvbSIsImp0aSI6ImFjay0wMDAyIiwidG9lIjoxMDAwLCJ0eG4iOiJ0eG4tMDAwMSJ9.17eHZ3d2BBRCrAAQPb0pfKikBwE_7jaPKr1Sc76gT-8-Qdo4IxWlbZ1MtoI-ePIiTLorRRvYTYotjGwrczTNKA",
+   "expected_context": {
+    "issuer": "https://other.example.com"
+   },
+   "expected_result": "rejected",
+   "observed_error": "issuer 'https://as.example.com' is not 'https://other.example.com'"
+  },
+  {
+   "id": "X-CTX-repeat-identical-receipt",
+   "item": "2F-3",
+   "title": "Identical receipt verified twice with identical expected context: accepted both times",
+   "origin": {
+    "kind": "new_case_constructed_for_this_export",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "basis": "consequence of the verifier's design in src/revocation_ack/verify.py (no replay cache); documented in Review 14 section E, Nonce passage",
+    "in_pinned_suite": false
+   },
+   "setup_ref": "setup",
+   "compact_jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qta2V5LTEiLCJ0eXAiOiJzZWNldmVudCtqd3QifQ.eyJhdWQiOiJjbGllbnQtYSIsImV2ZW50cyI6eyJ1cm46ZXhhbXBsZTpvYXV0aDpyZXZvY2F0aW9uLWFja25vd2xlZGdlbWVudCI6eyJub25jZSI6Im5vbmNlLTEiLCJzdGF0ZSI6InJlY2VpdmVkIiwidG9rZW5fcmVmZXJlbmNlIjoic2hhMjU2OjdjMjdlN2JmZmMzMzU3MTgzMjM1YjkyZWE4ODE5NTFkZTY0M2MyOTc5ZGYwNGY3YjI2NDQyNWZlMGJmZDA5MWUifX0sImlhdCI6MTAwMCwiaXNzIjoiaHR0cHM6Ly9hcy5leGFtcGxlLmNvbSIsImp0aSI6ImFjay0wMDAyIiwidG9lIjoxMDAwLCJ0eG4iOiJ0eG4tMDAwMSJ9.17eHZ3d2BBRCrAAQPb0pfKikBwE_7jaPKr1Sc76gT-8-Qdo4IxWlbZ1MtoI-ePIiTLorRRvYTYotjGwrczTNKA",
+   "expected_context": {
+    "issuer": "https://as.example.com",
+    "audience": "client-a",
+    "nonce": "nonce-1",
+    "reference": "sha256:7c27e7bffc3357183235b92ea881951de643c2979df04f7b264425fe0bfd091e"
+   },
+   "expected_result": {
+    "first_verification": "accepted",
+    "second_verification": "accepted"
+   },
+   "note": "This model has no replay cache and performs no server-side replay detection: a genuine signed receipt can be verified repeatedly. Do NOT describe this as replay prevention."
+  },
+  {
+   "id": "X-TAMPER-toe-changed",
+   "item": "2F-4",
+   "title": "Change toe to 1 without resigning: rejected",
+   "origin": {
+    "kind": "generated_from_demo_run",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "source_test": "test_s4_tampered_payload_rejected",
+    "in_pinned_suite": true
+   },
+   "setup_ref": "setup",
+   "mutation_recipe": "Decode the payload of X-S1-received-real-jws, set toe to 1, re-encode the payload JSON (compact separators, sorted keys), keep the original header and signature segments.",
+   "original_signature_retained": true,
+   "input_compact_jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qta2V5LTEiLCJ0eXAiOiJzZWNldmVudCtqd3QifQ.eyJhdWQiOiJjbGllbnQtYSIsImV2ZW50cyI6eyJ1cm46ZXhhbXBsZTpvYXV0aDpyZXZvY2F0aW9uLWFja25vd2xlZGdlbWVudCI6eyJub25jZSI6Im5vbmNlLTEiLCJzdGF0ZSI6InJlY2VpdmVkIiwidG9rZW5fcmVmZXJlbmNlIjoic2hhMjU2OjdjMjdlN2JmZmMzMzU3MTgzMjM1YjkyZWE4ODE5NTFkZTY0M2MyOTc5ZGYwNGY3YjI2NDQyNWZlMGJmZDA5MWUifX0sImlhdCI6MTAwMCwiaXNzIjoiaHR0cHM6Ly9hcy5leGFtcGxlLmNvbSIsImp0aSI6ImFjay0wMDAyIiwidG9lIjoxLCJ0eG4iOiJ0eG4tMDAwMSJ9.17eHZ3d2BBRCrAAQPb0pfKikBwE_7jaPKr1Sc76gT-8-Qdo4IxWlbZ1MtoI-ePIiTLorRRvYTYotjGwrczTNKA",
+   "expected_result": "rejected",
+   "observed_error": "signature does not verify"
+  },
+  {
+   "id": "X-TAMPER-wrong-key",
+   "item": "2F-4",
+   "title": "Verify the genuine receipt against a different P-256 key: rejected",
+   "origin": {
+    "kind": "generated_from_demo_run",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "source_test": "test_s4_wrong_key_rejected",
+    "in_pinned_suite": true
+   },
+   "setup_ref": "setup",
+   "mutation_recipe": "Verify the unaltered receipt against the JWKS in this vector (a freshly generated unrelated P-256 key using kid test-key-1). That key is per-run and random, exactly as in the pinned test; any non-issuer P-256 key demonstrates the case.",
+   "original_signature_retained": true,
+   "input_compact_jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qta2V5LTEiLCJ0eXAiOiJzZWNldmVudCtqd3QifQ.eyJhdWQiOiJjbGllbnQtYSIsImV2ZW50cyI6eyJ1cm46ZXhhbXBsZTpvYXV0aDpyZXZvY2F0aW9uLWFja25vd2xlZGdlbWVudCI6eyJub25jZSI6Im5vbmNlLTEiLCJzdGF0ZSI6InJlY2VpdmVkIiwidG9rZW5fcmVmZXJlbmNlIjoic2hhMjU2OjdjMjdlN2JmZmMzMzU3MTgzMjM1YjkyZWE4ODE5NTFkZTY0M2MyOTc5ZGYwNGY3YjI2NDQyNWZlMGJmZDA5MWUifX0sImlhdCI6MTAwMCwiaXNzIjoiaHR0cHM6Ly9hcy5leGFtcGxlLmNvbSIsImp0aSI6ImFjay0wMDAyIiwidG9lIjoxMDAwLCJ0eG4iOiJ0eG4tMDAwMSJ9.17eHZ3d2BBRCrAAQPb0pfKikBwE_7jaPKr1Sc76gT-8-Qdo4IxWlbZ1MtoI-ePIiTLorRRvYTYotjGwrczTNKA",
+   "expected_result": "rejected",
+   "observed_error": "signature does not verify",
+   "verify_against_jwks": {
+    "keys": [
+     {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "ZQlDEURCDkBNPdehg7u8081mKHLBZvTTdzMgH6uOA5g",
+      "y": "DYDVyGJLSugzOhJn8ES-unF8FoiKEmlv9Y5qpcy3mwo",
+      "kid": "test-key-1",
+      "use": "sig",
+      "alg": "ES256"
+     }
+    ]
+   }
+  },
+  {
+   "id": "X-TAMPER-alg-none",
+   "item": "2F-4",
+   "title": "Replace JOSE header with alg none: rejected",
+   "origin": {
+    "kind": "generated_from_demo_run",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "source_test": "test_s4_algorithm_typing_and_key_confusion_rejected",
+    "in_pinned_suite": true
+   },
+   "setup_ref": "setup",
+   "mutation_recipe": "Replace the header segment with the base64url encoding of the JSON header {\"alg\": \"none\", \"typ\": \"secevent+jwt\", \"kid\": \"test-key-1\"}; keep the original payload and signature segments.",
+   "original_signature_retained": true,
+   "input_compact_jws": "eyJhbGciOiAibm9uZSIsICJ0eXAiOiAic2VjZXZlbnQrand0IiwgImtpZCI6ICJ0ZXN0LWtleS0xIn0.eyJhdWQiOiJjbGllbnQtYSIsImV2ZW50cyI6eyJ1cm46ZXhhbXBsZTpvYXV0aDpyZXZvY2F0aW9uLWFja25vd2xlZGdlbWVudCI6eyJub25jZSI6Im5vbmNlLTEiLCJzdGF0ZSI6InJlY2VpdmVkIiwidG9rZW5fcmVmZXJlbmNlIjoic2hhMjU2OjdjMjdlN2JmZmMzMzU3MTgzMjM1YjkyZWE4ODE5NTFkZTY0M2MyOTc5ZGYwNGY3YjI2NDQyNWZlMGJmZDA5MWUifX0sImlhdCI6MTAwMCwiaXNzIjoiaHR0cHM6Ly9hcy5leGFtcGxlLmNvbSIsImp0aSI6ImFjay0wMDAyIiwidG9lIjoxMDAwLCJ0eG4iOiJ0eG4tMDAwMSJ9.17eHZ3d2BBRCrAAQPb0pfKikBwE_7jaPKr1Sc76gT-8-Qdo4IxWlbZ1MtoI-ePIiTLorRRvYTYotjGwrczTNKA",
+   "expected_result": "rejected",
+   "observed_error": "alg must be 'ES256', got 'none'"
+  },
+  {
+   "id": "X-TAMPER-alg-hs256",
+   "item": "2F-4",
+   "title": "Replace JOSE header with alg HS256: rejected",
+   "origin": {
+    "kind": "generated_from_demo_run",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "source_test": "test_s4_algorithm_typing_and_key_confusion_rejected",
+    "in_pinned_suite": true
+   },
+   "setup_ref": "setup",
+   "mutation_recipe": "Replace the header segment with the base64url encoding of the JSON header {\"alg\": \"HS256\", \"typ\": \"secevent+jwt\", \"kid\": \"test-key-1\"}; keep the original payload and signature segments.",
+   "original_signature_retained": true,
+   "input_compact_jws": "eyJhbGciOiAiSFMyNTYiLCAidHlwIjogInNlY2V2ZW50K2p3dCIsICJraWQiOiAidGVzdC1rZXktMSJ9.eyJhdWQiOiJjbGllbnQtYSIsImV2ZW50cyI6eyJ1cm46ZXhhbXBsZTpvYXV0aDpyZXZvY2F0aW9uLWFja25vd2xlZGdlbWVudCI6eyJub25jZSI6Im5vbmNlLTEiLCJzdGF0ZSI6InJlY2VpdmVkIiwidG9rZW5fcmVmZXJlbmNlIjoic2hhMjU2OjdjMjdlN2JmZmMzMzU3MTgzMjM1YjkyZWE4ODE5NTFkZTY0M2MyOTc5ZGYwNGY3YjI2NDQyNWZlMGJmZDA5MWUifX0sImlhdCI6MTAwMCwiaXNzIjoiaHR0cHM6Ly9hcy5leGFtcGxlLmNvbSIsImp0aSI6ImFjay0wMDAyIiwidG9lIjoxMDAwLCJ0eG4iOiJ0eG4tMDAwMSJ9.17eHZ3d2BBRCrAAQPb0pfKikBwE_7jaPKr1Sc76gT-8-Qdo4IxWlbZ1MtoI-ePIiTLorRRvYTYotjGwrczTNKA",
+   "expected_result": "rejected",
+   "observed_error": "alg must be 'ES256', got 'HS256'"
+  },
+  {
+   "id": "X-TAMPER-typ-jwt",
+   "item": "2F-4",
+   "title": "Replace JOSE header with wrong typ: rejected",
+   "origin": {
+    "kind": "generated_from_demo_run",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "source_test": "test_s4_algorithm_typing_and_key_confusion_rejected",
+    "in_pinned_suite": true
+   },
+   "setup_ref": "setup",
+   "mutation_recipe": "Replace the header segment with the base64url encoding of the JSON header {\"alg\": \"ES256\", \"typ\": \"JWT\", \"kid\": \"test-key-1\"}; keep the original payload and signature segments.",
+   "original_signature_retained": true,
+   "input_compact_jws": "eyJhbGciOiAiRVMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAidGVzdC1rZXktMSJ9.eyJhdWQiOiJjbGllbnQtYSIsImV2ZW50cyI6eyJ1cm46ZXhhbXBsZTpvYXV0aDpyZXZvY2F0aW9uLWFja25vd2xlZGdlbWVudCI6eyJub25jZSI6Im5vbmNlLTEiLCJzdGF0ZSI6InJlY2VpdmVkIiwidG9rZW5fcmVmZXJlbmNlIjoic2hhMjU2OjdjMjdlN2JmZmMzMzU3MTgzMjM1YjkyZWE4ODE5NTFkZTY0M2MyOTc5ZGYwNGY3YjI2NDQyNWZlMGJmZDA5MWUifX0sImlhdCI6MTAwMCwiaXNzIjoiaHR0cHM6Ly9hcy5leGFtcGxlLmNvbSIsImp0aSI6ImFjay0wMDAyIiwidG9lIjoxMDAwLCJ0eG4iOiJ0eG4tMDAwMSJ9.17eHZ3d2BBRCrAAQPb0pfKikBwE_7jaPKr1Sc76gT-8-Qdo4IxWlbZ1MtoI-ePIiTLorRRvYTYotjGwrczTNKA",
+   "expected_result": "rejected",
+   "observed_error": "typ must be 'secevent+jwt', got 'JWT'"
+  },
+  {
+   "id": "X-TAMPER-kid-unknown",
+   "item": "2F-4",
+   "title": "Replace JOSE header with unknown kid: rejected",
+   "origin": {
+    "kind": "generated_from_demo_run",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "source_test": "test_s4_algorithm_typing_and_key_confusion_rejected",
+    "in_pinned_suite": true
+   },
+   "setup_ref": "setup",
+   "mutation_recipe": "Replace the header segment with the base64url encoding of the JSON header {\"alg\": \"ES256\", \"typ\": \"secevent+jwt\", \"kid\": \"unknown\"}; keep the original payload and signature segments.",
+   "original_signature_retained": true,
+   "input_compact_jws": "eyJhbGciOiAiRVMyNTYiLCAidHlwIjogInNlY2V2ZW50K2p3dCIsICJraWQiOiAidW5rbm93biJ9.eyJhdWQiOiJjbGllbnQtYSIsImV2ZW50cyI6eyJ1cm46ZXhhbXBsZTpvYXV0aDpyZXZvY2F0aW9uLWFja25vd2xlZGdlbWVudCI6eyJub25jZSI6Im5vbmNlLTEiLCJzdGF0ZSI6InJlY2VpdmVkIiwidG9rZW5fcmVmZXJlbmNlIjoic2hhMjU2OjdjMjdlN2JmZmMzMzU3MTgzMjM1YjkyZWE4ODE5NTFkZTY0M2MyOTc5ZGYwNGY3YjI2NDQyNWZlMGJmZDA5MWUifX0sImlhdCI6MTAwMCwiaXNzIjoiaHR0cHM6Ly9hcy5leGFtcGxlLmNvbSIsImp0aSI6ImFjay0wMDAyIiwidG9lIjoxMDAwLCJ0eG4iOiJ0eG4tMDAwMSJ9.17eHZ3d2BBRCrAAQPb0pfKikBwE_7jaPKr1Sc76gT-8-Qdo4IxWlbZ1MtoI-ePIiTLorRRvYTYotjGwrczTNKA",
+   "expected_result": "rejected",
+   "observed_error": "JWKS does not contain exactly one key with kid 'unknown'"
+  },
+  {
+   "id": "X-TAMPER-altered-relay-payload",
+   "item": "2F-4",
+   "title": "Altered relayed payload (last payload character changed): rejected",
+   "origin": {
+    "kind": "generated_from_demo_run",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "source_test": "test_s7b_altered_relay_fails_at_the_second_hop",
+    "in_pinned_suite": true
+   },
+   "setup_ref": "setup",
+   "mutation_recipe": "Take the genuine receipt as relayed to a second party, change the last character of the payload segment (to 'A', or 'B' if it already is 'A'), keep header and signature segments.",
+   "original_signature_retained": true,
+   "input_compact_jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qta2V5LTEiLCJ0eXAiOiJzZWNldmVudCtqd3QifQ.eyJhdWQiOiJjbGllbnQtYSIsImV2ZW50cyI6eyJ1cm46ZXhhbXBsZTpvYXV0aDpyZXZvY2F0aW9uLWFja25vd2xlZGdlbWVudCI6eyJub25jZSI6Im5vbmNlLTEiLCJzdGF0ZSI6InJlY2VpdmVkIiwidG9rZW5fcmVmZXJlbmNlIjoic2hhMjU2OjdjMjdlN2JmZmMzMzU3MTgzMjM1YjkyZWE4ODE5NTFkZTY0M2MyOTc5ZGYwNGY3YjI2NDQyNWZlMGJmZDA5MWUifX0sImlhdCI6MTAwMCwiaXNzIjoiaHR0cHM6Ly9hcy5leGFtcGxlLmNvbSIsImp0aSI6ImFjay0wMDAyIiwidG9lIjoxMDAwLCJ0eG4iOiJ0eG4tMDAwMSJA.17eHZ3d2BBRCrAAQPb0pfKikBwE_7jaPKr1Sc76gT-8-Qdo4IxWlbZ1MtoI-ePIiTLorRRvYTYotjGwrczTNKA",
+   "expected_result": "rejected",
+   "observed_error": "header or claims are not JSON"
+  },
+  {
+   "id": "X-TAMPER-noninteger-toe",
+   "item": "2F-4",
+   "title": "Correctly signed, toe is a float (1000.0): rejected",
+   "origin": {
+    "kind": "generated_from_demo_run",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "source_test": "test_integer_times_enforced",
+    "in_pinned_suite": true
+   },
+   "setup_ref": "setup",
+   "mutation_recipe": "Correctly signed with the setup test signing key (production of the artifact uses the test-only scalar in setup); the signature is genuine, the claim values are the defect.",
+   "original_signature_retained": false,
+   "signed_with": "setup.test_signing_key (test only)",
+   "input_compact_jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qta2V5LTEiLCJ0eXAiOiJzZWNldmVudCtqd3QifQ.eyJhdWQiOiJjbGllbnQtYSIsImV2ZW50cyI6eyJ1cm46ZXhhbXBsZTpvYXV0aDpyZXZvY2F0aW9uLWFja25vd2xlZGdlbWVudCI6eyJub25jZSI6Im5vbmNlLTEiLCJzdGF0ZSI6InJlY2VpdmVkIiwidG9rZW5fcmVmZXJlbmNlIjoic2hhMjU2OjdjMjdlN2JmZmMzMzU3MTgzMjM1YjkyZWE4ODE5NTFkZTY0M2MyOTc5ZGYwNGY3YjI2NDQyNWZlMGJmZDA5MWUifX0sImlhdCI6MTAwMCwiaXNzIjoiaHR0cHM6Ly9hcy5leGFtcGxlLmNvbSIsImp0aSI6ImFjay1oYW5kIiwidG9lIjoxMDAwLjAsInR4biI6InR4bi1oYW5kIn0.x1h1QuBHm0wh7604oPvogZTJmJF-UXSsoSMEK8G683LAah6lc_XkOPA_MAahdIEbiGIZwN3iiJnBicdVsHJBpg",
+   "decoded_claims": {
+    "aud": "client-a",
+    "events": {
+     "urn:example:oauth:revocation-acknowledgement": {
+      "nonce": "nonce-1",
+      "state": "received",
+      "token_reference": "sha256:7c27e7bffc3357183235b92ea881951de643c2979df04f7b264425fe0bfd091e"
+     }
+    },
+    "iat": 1000,
+    "iss": "https://as.example.com",
+    "jti": "ack-hand",
+    "toe": 1000.0,
+    "txn": "txn-hand"
+   },
+   "expected_result": "rejected",
+   "observed_error": "toe must be an integer NumericDate",
+   "note": "Existing pinned test case."
+  },
+  {
+   "id": "X-TAMPER-noninteger-iat",
+   "item": "2F-4",
+   "title": "Correctly signed, iat is a float (1000.5): rejected",
+   "origin": {
+    "kind": "generated_from_demo_run",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "source_test": "test_integer_times_enforced",
+    "in_pinned_suite": true
+   },
+   "setup_ref": "setup",
+   "mutation_recipe": "Correctly signed with the setup test signing key (production of the artifact uses the test-only scalar in setup); the signature is genuine, the claim values are the defect.",
+   "original_signature_retained": false,
+   "signed_with": "setup.test_signing_key (test only)",
+   "input_compact_jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qta2V5LTEiLCJ0eXAiOiJzZWNldmVudCtqd3QifQ.eyJhdWQiOiJjbGllbnQtYSIsImV2ZW50cyI6eyJ1cm46ZXhhbXBsZTpvYXV0aDpyZXZvY2F0aW9uLWFja25vd2xlZGdlbWVudCI6eyJub25jZSI6Im5vbmNlLTEiLCJzdGF0ZSI6InJlY2VpdmVkIiwidG9rZW5fcmVmZXJlbmNlIjoic2hhMjU2OjdjMjdlN2JmZmMzMzU3MTgzMjM1YjkyZWE4ODE5NTFkZTY0M2MyOTc5ZGYwNGY3YjI2NDQyNWZlMGJmZDA5MWUifX0sImlhdCI6MTAwMC41LCJpc3MiOiJodHRwczovL2FzLmV4YW1wbGUuY29tIiwianRpIjoiYWNrLWhhbmQiLCJ0b2UiOjEwMDAsInR4biI6InR4bi1oYW5kIn0.fsZEJflBsxmkg-iHlDJRE55fG2L1qAl9ZRHBPojf-riHjaTecbGo-OTxGIh65MkzfYAc_FaFOvmAiDvOiVwNbA",
+   "decoded_claims": {
+    "aud": "client-a",
+    "events": {
+     "urn:example:oauth:revocation-acknowledgement": {
+      "nonce": "nonce-1",
+      "state": "received",
+      "token_reference": "sha256:7c27e7bffc3357183235b92ea881951de643c2979df04f7b264425fe0bfd091e"
+     }
+    },
+    "iat": 1000.5,
+    "iss": "https://as.example.com",
+    "jti": "ack-hand",
+    "toe": 1000,
+    "txn": "txn-hand"
+   },
+   "expected_result": "rejected",
+   "observed_error": "iat must be an integer NumericDate",
+   "note": "Existing pinned test case."
+  },
+  {
+   "id": "X-TAMPER-iat-before-toe",
+   "item": "2F-4",
+   "title": "Correctly signed, iat (999) before toe (1000): rejected",
+   "origin": {
+    "kind": "new_case_constructed_for_this_export",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "basis": "iat<toe comparison in src/revocation_ack/verify.py; section 2F item 4 asks for this case and distinguishes existing tests from newly proposed ones - this one is NEW, not in the pinned suite",
+    "in_pinned_suite": false
+   },
+   "setup_ref": "setup",
+   "mutation_recipe": "Correctly signed with the setup test signing key (production of the artifact uses the test-only scalar in setup); the signature is genuine, the claim values are the defect.",
+   "original_signature_retained": false,
+   "signed_with": "setup.test_signing_key (test only)",
+   "input_compact_jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qta2V5LTEiLCJ0eXAiOiJzZWNldmVudCtqd3QifQ.eyJhdWQiOiJjbGllbnQtYSIsImV2ZW50cyI6eyJ1cm46ZXhhbXBsZTpvYXV0aDpyZXZvY2F0aW9uLWFja25vd2xlZGdlbWVudCI6eyJub25jZSI6Im5vbmNlLTEiLCJzdGF0ZSI6InJlY2VpdmVkIiwidG9rZW5fcmVmZXJlbmNlIjoic2hhMjU2OjdjMjdlN2JmZmMzMzU3MTgzMjM1YjkyZWE4ODE5NTFkZTY0M2MyOTc5ZGYwNGY3YjI2NDQyNWZlMGJmZDA5MWUifX0sImlhdCI6OTk5LCJpc3MiOiJodHRwczovL2FzLmV4YW1wbGUuY29tIiwianRpIjoiYWNrLWhhbmQiLCJ0b2UiOjEwMDAsInR4biI6InR4bi1oYW5kIn0.Q8VkiJPcCdM1Rge4V48roivzrJDqb_7Nvlev51y_Ex8AdC2HACGevtjf35983GCC1_iOchM10QXILT3UrLcXJQ",
+   "decoded_claims": {
+    "aud": "client-a",
+    "events": {
+     "urn:example:oauth:revocation-acknowledgement": {
+      "nonce": "nonce-1",
+      "state": "received",
+      "token_reference": "sha256:7c27e7bffc3357183235b92ea881951de643c2979df04f7b264425fe0bfd091e"
+     }
+    },
+    "iat": 999,
+    "iss": "https://as.example.com",
+    "jti": "ack-hand",
+    "toe": 1000,
+    "txn": "txn-hand"
+   },
+   "expected_result": "rejected",
+   "observed_error": "iat is before the event it attests",
+   "note": "Newly proposed case per section 2F item 4; not an existing pinned test."
+  },
+  {
+   "id": "X-S5-uniformity-with-state",
+   "item": "2F-5",
+   "title": "Uniformity (default mode) with resulting token states recorded",
+   "origin": {
+    "kind": "generated_from_demo_run",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "source_test": "test_s5_option_a_gives_away_nothing",
+    "in_pinned_suite": true
+   },
+   "setup_ref": "setup",
+   "sequence": [
+    "Fresh server from setup. At t=1000, client-a revokes synthetic-token-a with ack_nonce n-own (own live token).",
+    "At t=1000, client-a revokes no-such-token with ack_nonce n-unknown (unknown token).",
+    "At t=1000, client-a revokes synthetic-token-b with ack_nonce n-foreign (another client's real token).",
+    "Advance clock to t=1030 and read the own token's resource-server state; advance to t=5000 and read the foreign token's state."
+   ],
+   "expected": {
+    "response_shapes_identical": true,
+    "shapes": {
+     "own": {
+      "status": 200,
+      "content_type": "application/secevent+jwt",
+      "header": {
+       "alg": "ES256",
+       "kid": "test-key-1",
+       "typ": "secevent+jwt"
+      },
+      "claim_names": [
+       "aud",
+       "events",
+       "iat",
+       "iss",
+       "jti",
+       "toe",
+       "txn"
+      ],
+      "event_names": [
+       "nonce",
+       "state",
+       "token_reference"
+      ],
+      "state": "received",
+      "issuer": "https://as.example.com",
+      "audience": "client-a",
+      "outcome": null
+     },
+     "unknown": {
+      "status": 200,
+      "content_type": "application/secevent+jwt",
+      "header": {
+       "alg": "ES256",
+       "kid": "test-key-1",
+       "typ": "secevent+jwt"
+      },
+      "claim_names": [
+       "aud",
+       "events",
+       "iat",
+       "iss",
+       "jti",
+       "toe",
+       "txn"
+      ],
+      "event_names": [
+       "nonce",
+       "state",
+       "token_reference"
+      ],
+      "state": "received",
+      "issuer": "https://as.example.com",
+      "audience": "client-a",
+      "outcome": null
+     },
+     "foreign": {
+      "status": 200,
+      "content_type": "application/secevent+jwt",
+      "header": {
+       "alg": "ES256",
+       "kid": "test-key-1",
+       "typ": "secevent+jwt"
+      },
+      "claim_names": [
+       "aud",
+       "events",
+       "iat",
+       "iss",
+       "jti",
+       "toe",
+       "txn"
+      ],
+      "event_names": [
+       "nonce",
+       "state",
+       "token_reference"
+      ],
+      "state": "received",
+      "issuer": "https://as.example.com",
+      "audience": "client-a",
+      "outcome": null
+     }
+    },
+    "decoded": {
+     "own": {
+      "header": {
+       "alg": "ES256",
+       "kid": "test-key-1",
+       "typ": "secevent+jwt"
+      },
+      "claims": {
+       "aud": "client-a",
+       "events": {
+        "urn:example:oauth:revocation-acknowledgement": {
+         "nonce": "n-own",
+         "state": "received",
+         "token_reference": "sha256:7c27e7bffc3357183235b92ea881951de643c2979df04f7b264425fe0bfd091e"
+        }
+       },
+       "iat": 1000,
+       "iss": "https://as.example.com",
+       "jti": "ack-0002",
+       "toe": 1000,
+       "txn": "txn-0001"
+      }
+     },
+     "unknown": {
+      "header": {
+       "alg": "ES256",
+       "kid": "test-key-1",
+       "typ": "secevent+jwt"
+      },
+      "claims": {
+       "aud": "client-a",
+       "events": {
+        "urn:example:oauth:revocation-acknowledgement": {
+         "nonce": "n-unknown",
+         "state": "received",
+         "token_reference": "sha256:d342305c81ecd88dd3535439eefd2fc6776c09fdfe857cf73b0e43638d650d5f"
+        }
+       },
+       "iat": 1000,
+       "iss": "https://as.example.com",
+       "jti": "ack-0004",
+       "toe": 1000,
+       "txn": "txn-0003"
+      }
+     },
+     "foreign": {
+      "header": {
+       "alg": "ES256",
+       "kid": "test-key-1",
+       "typ": "secevent+jwt"
+      },
+      "claims": {
+       "aud": "client-a",
+       "events": {
+        "urn:example:oauth:revocation-acknowledgement": {
+         "nonce": "n-foreign",
+         "state": "received",
+         "token_reference": "sha256:340047250bf4324ba764cbb53ddb3b0890e49fda1bf44ec572c69bc74c00102b"
+        }
+       },
+       "iat": 1000,
+       "iss": "https://as.example.com",
+       "jti": "ack-0006",
+       "toe": 1000,
+       "txn": "txn-0005"
+      }
+     }
+    },
+    "own_token_accepted_at_t1030": false,
+    "foreign_token_accepted_at_t5000": true,
+    "own_token_accepted_at_t5000": false
+   },
+   "note": "The earlier 12-vector export asserted the identical shape but not the foreign token's later state; this vector records both states from the actual run, as section 2F item 5 requires (own-token result at t=1030, foreign-token state at t=5000). Shape equivalence covers status, content type, decoded header, claim names, event field names and state - not response bytes or timing. The response shape and t=5000 token states derive from pinned S5; the explicit t=1030 state observation is an additional measurement made for this export.",
+   "open_issue_note": "The 200 response for a known foreign token is this experiment's privacy-oriented test choice; treatment of a known foreign token remains an open issue (RFC 7009 s2.1 vs s2.2). This vector decides nothing about it."
+  },
+  {
+   "id": "X-S5-foreign-token-not-revoked",
+   "item": "2F-5",
+   "title": "Foreign-token non-revocation check",
+   "origin": {
+    "kind": "generated_from_demo_run",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "source_test": "test_s5_option_a_gives_away_nothing",
+    "in_pinned_suite": true
+   },
+   "setup_ref": "setup",
+   "sequence": [
+    "Fresh server from setup. At t=1000, client-a requests revocation of synthetic-token-b (owned by client-b) with a receipt requested (ack_nonce=n-foreign).",
+    "Advance clock to t=5000."
+   ],
+   "expected": {
+    "status": 200,
+    "foreign_token_accepted_at_t5000": true,
+    "conclusion": "The foreign token was NOT revoked by client-a's request, even though the response shape matched the own-token case."
+   }
+  },
+  {
+   "id": "X-NONCE-absent",
+   "item": "2F-5",
+   "title": "Receipt requested, ack_nonce absent: 400, nothing revoked",
+   "origin": {
+    "kind": "generated_from_demo_run",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "source_test": "test_s6_asking_without_a_nonce_revokes_nothing",
+    "in_pinned_suite": true
+   },
+   "setup_ref": "setup",
+   "request_body": "token=synthetic-token-a",
+   "expected": {
+    "status": 400,
+    "token_still_accepted_at_t5000": true
+   },
+   "open_issue_note": "The presence check is a test convention of this experiment, not a selected nonce policy (see X-NONCE-reuse)."
+  },
+  {
+   "id": "X-NONCE-empty",
+   "item": "2F-5",
+   "title": "Receipt requested, ack_nonce present but empty: 400",
+   "origin": {
+    "kind": "new_case_constructed_for_this_export",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "basis": "empty-string branch of the same presence check exercised by test_s6_asking_without_a_nonce_revokes_nothing (form.get(NONCE_PARAMETER, '') is falsy); run against the demo for this export",
+    "in_pinned_suite": false
+   },
+   "setup_ref": "setup",
+   "request_body": "token=synthetic-token-a&ack_nonce=",
+   "expected": {
+    "status": 400
+   },
+   "open_issue_note": "Presence/non-emptiness is a test convention, not a nonce-validity policy."
+  },
+  {
+   "id": "X-NONCE-present",
+   "item": "2F-5",
+   "title": "Receipt requested, ack_nonce present: 200 and a receipt echoing the nonce",
+   "origin": {
+    "kind": "generated_from_demo_run",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "source_test": "test_s1_revoke_then_use_rejected_once_applied",
+    "in_pinned_suite": true
+   },
+   "setup_ref": "setup",
+   "request_body": "token=synthetic-token-a&ack_nonce=nonce-1",
+   "expected": {
+    "status": 200,
+    "compact_jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qta2V5LTEiLCJ0eXAiOiJzZWNldmVudCtqd3QifQ.eyJhdWQiOiJjbGllbnQtYSIsImV2ZW50cyI6eyJ1cm46ZXhhbXBsZTpvYXV0aDpyZXZvY2F0aW9uLWFja25vd2xlZGdlbWVudCI6eyJub25jZSI6Im5vbmNlLTEiLCJzdGF0ZSI6InJlY2VpdmVkIiwidG9rZW5fcmVmZXJlbmNlIjoic2hhMjU2OjdjMjdlN2JmZmMzMzU3MTgzMjM1YjkyZWE4ODE5NTFkZTY0M2MyOTc5ZGYwNGY3YjI2NDQyNWZlMGJmZDA5MWUifX0sImlhdCI6MTAwMCwiaXNzIjoiaHR0cHM6Ly9hcy5leGFtcGxlLmNvbSIsImp0aSI6ImFjay0wMDAyIiwidG9lIjoxMDAwLCJ0eG4iOiJ0eG4tMDAwMSJ9.SzycBtAJgdVThaZpdIfhPRrOtCSHdNXApf5wcRoYHvFbbyjkojqeAA7XbVoXxKY8Vm4vxU3g3gd2mXZlRdU3aQ",
+    "decoded": {
+     "header": {
+      "alg": "ES256",
+      "kid": "test-key-1",
+      "typ": "secevent+jwt"
+     },
+     "claims": {
+      "aud": "client-a",
+      "events": {
+       "urn:example:oauth:revocation-acknowledgement": {
+        "nonce": "nonce-1",
+        "state": "received",
+        "token_reference": "sha256:7c27e7bffc3357183235b92ea881951de643c2979df04f7b264425fe0bfd091e"
+       }
+      },
+      "iat": 1000,
+      "iss": "https://as.example.com",
+      "jti": "ack-0002",
+      "toe": 1000,
+      "txn": "txn-0001"
+     }
+    },
+    "event_nonce": "nonce-1"
+   }
+  },
+  {
+   "id": "X-S6-accept-wildcard",
+   "item": "2F-5",
+   "title": "No receipt signalled (Accept: '*/*'): plain 200, empty body, revocation proceeds",
+   "origin": {
+    "kind": "generated_from_demo_run",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "source_test": "test_s6_client_that_ignores_the_body_works_unchanged",
+    "in_pinned_suite": true
+   },
+   "setup_ref": "setup",
+   "request_headers": {
+    "Accept": "*/*"
+   },
+   "expected": {
+    "status": 200,
+    "body": "",
+    "token_accepted_at_t1030": false
+   },
+   "note": "No ack_nonce is sent in these cases; none is required when no receipt is requested."
+  },
+  {
+   "id": "X-S6-accept-absent",
+   "item": "2F-5",
+   "title": "No receipt signalled (Accept: None): plain 200, empty body, revocation proceeds",
+   "origin": {
+    "kind": "generated_from_demo_run",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "source_test": "test_s6_client_that_ignores_the_body_works_unchanged",
+    "in_pinned_suite": true
+   },
+   "setup_ref": "setup",
+   "request_headers": {
+    "Accept": null
+   },
+   "expected": {
+    "status": 200,
+    "body": "",
+    "token_accepted_at_t1030": false
+   },
+   "note": "No ack_nonce is sent in these cases; none is required when no receipt is requested."
+  },
+  {
+   "id": "X-S6-accept-unrelated",
+   "item": "2F-5",
+   "title": "No receipt signalled (Accept: 'application/json'): plain 200, empty body, revocation proceeds",
+   "origin": {
+    "kind": "generated_from_demo_run",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "source_test": "test_s6_client_that_ignores_the_body_works_unchanged",
+    "in_pinned_suite": true
+   },
+   "setup_ref": "setup",
+   "request_headers": {
+    "Accept": "application/json"
+   },
+   "expected": {
+    "status": 200,
+    "body": "",
+    "token_accepted_at_t1030": false
+   },
+   "note": "No ack_nonce is sent in these cases; none is required when no receipt is requested."
+  },
+  {
+   "id": "X-S6-accept-q-parameter-convention",
+   "item": "2F-5",
+   "title": "Accept parser convention: parameters stripped, quality values not honoured",
+   "origin": {
+    "kind": "generated_from_demo_run",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "source_test": "test_s6_explicit_ask_among_other_types",
+    "in_pinned_suite": true
+   },
+   "setup_ref": "setup",
+   "cases": [
+    {
+     "accept": "application/json, application/secevent+jwt;q=0.9",
+     "receipt_issued": true,
+     "source_test": "test_s6_explicit_ask_among_other_types"
+    },
+    {
+     "accept": "application/secevent+jwt;q=0",
+     "receipt_issued": true,
+     "origin": {
+      "kind": "new_case_constructed_for_this_export",
+      "source_repo": "agorail-labs/revocation-ack-demo",
+      "commit": "52d0285",
+      "basis": "same parser branch (_wants_acknowledgement in server.py); run for this export",
+      "in_pinned_suite": false
+     }
+    }
+   ],
+   "note": "TEST CONVENTION ONLY, per section 2F item 5: the demonstration's parser splits the Accept value on commas, strips parameters and compares the media type case-insensitively. It treats an explicit type with q=0 as a request, which is NOT standard HTTP content negotiation. Do not generalise this parser into a negotiation policy."
+  },
+  {
+   "id": "X-NONCE-reuse",
+   "item": "2F-5",
+   "title": "Same nonce reused across two revocation requests: both accepted by the server",
+   "origin": {
+    "kind": "new_case_constructed_for_this_export",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "basis": "runnable form of the presence-only probe V-NONCE-presence-only in the original 12-vector export; run against the demo for this export (setup adds synthetic-token-c, owned by client-a, so both requests are own-token)",
+    "in_pinned_suite": false
+   },
+   "setup_ref": "setup (plus synthetic-token-c issued to client-a)",
+   "sequence": [
+    "At t=1000, client-a revokes synthetic-token-a with ack_nonce nonce-1 and a receipt requested.",
+    "At t=1000, client-a revokes synthetic-token-c with the same ack_nonce nonce-1 and a receipt requested."
+   ],
+   "expected": {
+    "first_status": 200,
+    "second_status": 200
+   },
+   "open_issue_note": "Reuse is accepted: the server checks presence only. No freshness, entropy, single-use or uniqueness policy is selected by this experiment, and this vector must not be read as a nonce-validity requirement."
+  },
+  {
+   "id": "X-COLLECT-late-1045",
+   "item": "2F-6",
+   "title": "collect_applied at t=1045: the simulated applied statement",
+   "origin": {
+    "kind": "generated_from_demo_run",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "source_test": "test_s1_revoke_then_use_rejected_once_applied (collects at t=1045)",
+    "in_pinned_suite": true
+   },
+   "setup_ref": "setup",
+   "operation": {
+    "name": "collect_applied",
+    "kind": "in-process method call on the simulated server object - NOT an HTTP endpoint or delivery protocol",
+    "argument": "txn-0001"
+   },
+   "prior_received_receipt": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qta2V5LTEiLCJ0eXAiOiJzZWNldmVudCtqd3QifQ.eyJhdWQiOiJjbGllbnQtYSIsImV2ZW50cyI6eyJ1cm46ZXhhbXBsZTpvYXV0aDpyZXZvY2F0aW9uLWFja25vd2xlZGdlbWVudCI6eyJub25jZSI6Im5vbmNlLTEiLCJzdGF0ZSI6InJlY2VpdmVkIiwidG9rZW5fcmVmZXJlbmNlIjoic2hhMjU2OjdjMjdlN2JmZmMzMzU3MTgzMjM1YjkyZWE4ODE5NTFkZTY0M2MyOTc5ZGYwNGY3YjI2NDQyNWZlMGJmZDA5MWUifX0sImlhdCI6MTAwMCwiaXNzIjoiaHR0cHM6Ly9hcy5leGFtcGxlLmNvbSIsImp0aSI6ImFjay0wMDAyIiwidG9lIjoxMDAwLCJ0eG4iOiJ0eG4tMDAwMSJ9.AQg4lAzZa2gZ2B3MP_SHMPW7Kxzl1j_skUefl8QJuQP1ZLGw2Mbiu_Yeedtft9ZfU251i9D6h8ydfumtJaDFlQ",
+   "collected_at": 1045,
+   "expected": {
+    "compact_jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qta2V5LTEiLCJ0eXAiOiJzZWNldmVudCtqd3QifQ.eyJhdWQiOiJjbGllbnQtYSIsImV2ZW50cyI6eyJ1cm46ZXhhbXBsZTpvYXV0aDpyZXZvY2F0aW9uLWFja25vd2xlZGdlbWVudCI6eyJub25jZSI6Im5vbmNlLTEiLCJzdGF0ZSI6ImFwcGxpZWQiLCJ0b2tlbl9yZWZlcmVuY2UiOiJzaGEyNTY6N2MyN2U3YmZmYzMzNTcxODMyMzViOTJlYTg4MTk1MWRlNjQzYzI5NzlkZjA0ZjdiMjY0NDI1ZmUwYmZkMDkxZSJ9fSwiaWF0IjoxMDQ1LCJpc3MiOiJodHRwczovL2FzLmV4YW1wbGUuY29tIiwianRpIjoiYWNrLTAwMDMiLCJ0b2UiOjEwMzAsInR4biI6InR4bi0wMDAxIn0.rhzZvNGfVXnYXiQ73ytEEhievq8O4MNw61tJqC596mPTf03e5cjPMAH87WD82XTdFc8EMZo08VAn0niRjqrj1g",
+    "decoded": {
+     "header": {
+      "alg": "ES256",
+      "kid": "test-key-1",
+      "typ": "secevent+jwt"
+     },
+     "claims": {
+      "aud": "client-a",
+      "events": {
+       "urn:example:oauth:revocation-acknowledgement": {
+        "nonce": "nonce-1",
+        "state": "applied",
+        "token_reference": "sha256:7c27e7bffc3357183235b92ea881951de643c2979df04f7b264425fe0bfd091e"
+       }
+      },
+      "iat": 1045,
+      "iss": "https://as.example.com",
+      "jti": "ack-0003",
+      "toe": 1030,
+      "txn": "txn-0001"
+     }
+    },
+    "iat": 1045,
+    "toe": 1030,
+    "txn_shared_with_received": true,
+    "jti": "ack-0003",
+    "received_jti": "ack-0002",
+    "jti_differs_from_received": true,
+    "audience": "client-a"
+   },
+   "note": "Late collection, as the pinned S1 test actually asserts: iat moves to the collection time (1045) while toe stays at the applied time (1030). Shared txn, different jti, original audience. This is an optional simulation case, not a second normative acknowledgement."
+  },
+  {
+   "id": "X-COLLECT-at-1030",
+   "item": "2F-6",
+   "title": "collect_applied at t=1030: the simulated applied statement",
+   "origin": {
+    "kind": "generated_from_demo_run",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "source_test": "tests/test_scenarios.py helper received_and_applied (collects at t=1030); also the origin of V-S1-applied in the original 12-vector export",
+    "in_pinned_suite": true
+   },
+   "setup_ref": "setup",
+   "operation": {
+    "name": "collect_applied",
+    "kind": "in-process method call on the simulated server object - NOT an HTTP endpoint or delivery protocol",
+    "argument": "txn-0001"
+   },
+   "prior_received_receipt": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qta2V5LTEiLCJ0eXAiOiJzZWNldmVudCtqd3QifQ.eyJhdWQiOiJjbGllbnQtYSIsImV2ZW50cyI6eyJ1cm46ZXhhbXBsZTpvYXV0aDpyZXZvY2F0aW9uLWFja25vd2xlZGdlbWVudCI6eyJub25jZSI6Im5vbmNlLTEiLCJzdGF0ZSI6InJlY2VpdmVkIiwidG9rZW5fcmVmZXJlbmNlIjoic2hhMjU2OjdjMjdlN2JmZmMzMzU3MTgzMjM1YjkyZWE4ODE5NTFkZTY0M2MyOTc5ZGYwNGY3YjI2NDQyNWZlMGJmZDA5MWUifX0sImlhdCI6MTAwMCwiaXNzIjoiaHR0cHM6Ly9hcy5leGFtcGxlLmNvbSIsImp0aSI6ImFjay0wMDAyIiwidG9lIjoxMDAwLCJ0eG4iOiJ0eG4tMDAwMSJ9.f63ys4iLeXo5J80k6JLSMWYHYzsV-nI24EvxVrbVXo_VM1YEGEXZ7J_nqXvMx5c0HwEiI6RU8lJsnhbVFpPTcg",
+   "collected_at": 1030,
+   "expected": {
+    "compact_jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qta2V5LTEiLCJ0eXAiOiJzZWNldmVudCtqd3QifQ.eyJhdWQiOiJjbGllbnQtYSIsImV2ZW50cyI6eyJ1cm46ZXhhbXBsZTpvYXV0aDpyZXZvY2F0aW9uLWFja25vd2xlZGdlbWVudCI6eyJub25jZSI6Im5vbmNlLTEiLCJzdGF0ZSI6ImFwcGxpZWQiLCJ0b2tlbl9yZWZlcmVuY2UiOiJzaGEyNTY6N2MyN2U3YmZmYzMzNTcxODMyMzViOTJlYTg4MTk1MWRlNjQzYzI5NzlkZjA0ZjdiMjY0NDI1ZmUwYmZkMDkxZSJ9fSwiaWF0IjoxMDMwLCJpc3MiOiJodHRwczovL2FzLmV4YW1wbGUuY29tIiwianRpIjoiYWNrLTAwMDMiLCJ0b2UiOjEwMzAsInR4biI6InR4bi0wMDAxIn0.vej6BXeLTbpEwYSiEXvccdbkcvrLaGTeGPPIld0W_JYwiiLtCMdGZDhZn7FR8FNon-fXrEsG5Pz1XnYQl1MvwA",
+    "decoded": {
+     "header": {
+      "alg": "ES256",
+      "kid": "test-key-1",
+      "typ": "secevent+jwt"
+     },
+     "claims": {
+      "aud": "client-a",
+      "events": {
+       "urn:example:oauth:revocation-acknowledgement": {
+        "nonce": "nonce-1",
+        "state": "applied",
+        "token_reference": "sha256:7c27e7bffc3357183235b92ea881951de643c2979df04f7b264425fe0bfd091e"
+       }
+      },
+      "iat": 1030,
+      "iss": "https://as.example.com",
+      "jti": "ack-0003",
+      "toe": 1030,
+      "txn": "txn-0001"
+     }
+    },
+    "iat": 1030,
+    "toe": 1030,
+    "txn_shared_with_received": true,
+    "jti": "ack-0003",
+    "received_jti": "ack-0002",
+    "jti_differs_from_received": true,
+    "audience": "client-a"
+   },
+   "note": "Collection exactly at the applied time: iat=1030 and toe=1030. Labelled separately from X-COLLECT-late-1045 because the two collection times are different cases with different origins, as section 2F item 6 requires."
+  },
+  {
+   "id": "X-COLLECT-none-cases",
+   "item": "2F-6",
+   "title": "collect_applied returns None before the applied time and for an unknown txn",
+   "origin": {
+    "kind": "generated_from_demo_run",
+    "source_repo": "agorail-labs/revocation-ack-demo",
+    "commit": "52d0285",
+    "source_test": "test_s1_revoke_then_use_rejected_once_applied (collect at t=1010 is None)",
+    "in_pinned_suite": true
+   },
+   "setup_ref": "setup",
+   "operation": {
+    "name": "collect_applied",
+    "kind": "in-process method call - NOT an HTTP endpoint"
+   },
+   "cases": [
+    {
+     "argument": "txn-0001",
+     "at_time": 1010,
+     "result": null,
+     "meaning": "revocation received but not yet applied"
+    },
+    {
+     "argument": "txn-9999",
+     "at_time": 1010,
+     "result": null,
+     "origin": {
+      "kind": "new_case_constructed_for_this_export",
+      "source_repo": "agorail-labs/revocation-ack-demo",
+      "commit": "52d0285",
+      "basis": "unknown-txn branch of collect_applied in server.py; run for this export",
+      "in_pinned_suite": false
+     },
+     "meaning": "no such request"
+    }
+   ],
+   "note": "Availability of the applied statement is itself outcome-bearing (see V-S5-applied-availability-residue in the original export); None is not an error response."
+  }
+ ]
+}
