@@ -4,7 +4,11 @@
 identities, times and signatures are test fixtures invented for these cases.
 Nothing here is output from a running system, evidence of interoperability,
 or a claim that any implementation — including the demonstration in this
-repository — passes these cases. They have not been run against AlgoVoi
+repository — passes these cases. These are **semantic scenarios, not
+executed conformance tests**: each case defines the observations a verifier
+must and must not be able to make *if* the case is run. No case in this
+directory has been executed against any system, and this directory records
+no pass/fail result for any system. They have not been run against AlgoVoi
 Agent Guard, GUARDAID, or Mandrel; those projects' maintainers were invited
 to evaluate the semantics on the OAuth WG list (December 2026 thread
 "Supporting agent delegation work: RFC 9396 and human-signed spend
@@ -21,7 +25,13 @@ privacy; uncertain or unavailable evidence).
 
 Each case is stated at the semantic level — actors, a timeline, and the
 observations a verifier must and must not be able to make — because the
-proposal's pass criteria are about claims, not bytes. Signature fields are
+proposal's pass criteria are about claims, not bytes. One assumption the
+timelines make explicit rather than silent: each timestamp comes from the
+clock of the party that recorded that event (the receiver's clock for a
+received time, the executor's for a decision or execution), the synthetic
+timeline idealizes them onto one clock, and cross-system ordering is a
+causal claim whose strength depends on clock trust and synchronization —
+see the `clock_assumptions` field of case IA-T4. Signature fields are
 placeholders (`SYNTHETIC-SIGNATURE-PLACEHOLDER`): a byte-level
 instantiation is the responsibility of whichever profile or implementation
 runs the case, and producing one from these files requires no permission
@@ -34,7 +44,11 @@ and implies no endorsement.
 2. For each case, substitute your own artifacts for the placeholder
    artifacts, keeping the timeline and the claim-level expectations.
 3. Report pass / fail / not-applicable per case, with the artifacts or
-   their hashes. A divergence on a claim-level expectation — especially
+   their hashes. `RUN-REPORT-TEMPLATE.md` in this directory is a ready-made
+   form for that report; it asks for your environment and clock-source
+   assumptions and for any semantic objections, and it does not require
+   adopting this repository's implementation or message format. A
+   divergence on a claim-level expectation — especially
    T3 (a verifier deriving effect from an acknowledgement) or T7
    (uncertainty being silently resolved) — is the interesting result.
 
