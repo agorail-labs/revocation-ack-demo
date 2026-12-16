@@ -172,7 +172,12 @@
      "t": "t0+60"
     }
    ],
-   "title": "A requester with no right over an authority causes no effect and learns nothing about it"
+   "title": "A requester with no right over an authority causes no effect and learns nothing about it",
+   "ilja_second_email_2026_12_16": {
+    "source": "Ilja Radusch, second email 2026-12-16T08:36:11Z (OAuth list thread). One implementer's proposal, not WG consensus.",
+    "issuance_boundary": "'The AS issues a receipt exactly when it returns its uniform success response, and never with an error response.' On his server the line falls at client authentication: every authenticated request got the uniform 200 (own/unknown/another client's token, repeat; grant-named: unknown dlg_id, failed/foreign/delegated proof, valid request) and would get a receipt; only failed client authentication differed (401 invalid_client) and gets none. This agrees with Caleb Dyer's position for the error cases.",
+    "separate_gates": "Client authentication and subject-proof validation are separate gates. On his uniform path, subject-proof failure does not produce a distinguishable error, so such requests still get the uniform response and a receipt. He is silent on deployments whose path returns a distinguishable error for proof failure; his stated rule would imply no receipt there, but that is derived, not stated."
+   }
   },
   {
    "expected_observations": {

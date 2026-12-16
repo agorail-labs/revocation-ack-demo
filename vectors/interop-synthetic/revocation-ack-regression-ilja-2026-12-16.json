@@ -1,1 +1,71 @@
-{"cases":[{"expected":"The two acknowledgements have identical field sets and identical claim kinds. Neither contains a grant identifier, nor any field whose presence or value depends on a server-side lookup of the presented token.","id":"IA-R1-no-recognition-leak-token-named","property":"(a) Known versus unknown token requests do not expose grant recognition through acknowledgement fields.","setup":"Two token-named requests: one presenting a token the receiver issued, one presenting a never-issued token. Acknowledgement construction binds only a digest of the value as presented, plus request identifier and received time."},{"expected":"A verifier holding the presented selector can recompute the digest and join the acknowledgement to the request. The acknowledgement contains no server-resolved grant identifier beyond the digest of what was presented, and no digest of the subject_proof_token or of caller authentication material.","id":"IA-R2-presented-selector-binding","property":"(b) Requester-presented single-grant selectors can support acknowledgement binding without recognition-dependent enrichment.","setup":"A grant-named request presents a single-grant selector (dlg_id) in the issuer's namespace. The acknowledgement binds a typed, issuer-scoped digest of the selector as presented, plus the request identifier."},{"expected":"Digests of the two presented selectors differ, so acknowledgements for the two grants are distinguishable even though subject and actor identifiers are identical. Joining on sub or act.sub alone remains ambiguous (see IA-T8).","id":"IA-R3-two-grants-distinguishable","property":"(c) Two distinct grants for the same subject or actor remain distinguishable.","setup":"Two grants for the same subject (sub) and the same actor (act.sub / client) receive distinct AS-minted selectors dlg_id_1 != dlg_id_2."},{"expected":"A pre-revocation artifact and a post-revocation artifact naming the same (iss, dlg_id) join directly. No pre/post reference-mapping or linkage artifact is required, and none is mandated.","id":"IA-R4-stable-identity-no-linkage-artifact","property":"(d) Stable grant identifiers do not require unnecessary state-linkage records.","setup":"Fraunhofer model: the stable grant identity (iss, dlg_id) is assigned once at authorization and does not change when the grant is revoked; there is no separate state reference."},{"expected":"Joining on the state reference alone fails for the true pair. With the linkage artifact, a verifier can join ref_pre and ref_post to the same authority without trusting an unauthenticated assertion.","id":"IA-R5-changing-state-requires-linkage","property":"(e) Changing state references require independently verifiable linkage.","setup":"AlgoVoi model: mandate_ref is a hash over mandate state including revocation_state, so revocation changes the reference from ref_pre to ref_post != ref_pre. A linkage artifact issued by the authority names both references under the same stable authority identity."},{"expected":"The verifier's conclusion is UNKNOWN: the artifacts neither establish nor refute that ref_pre and ref_post concern the same authority. Unknown is not a pass, not a fail of the underlying revocation, and not evidence of distinct authorities.","id":"IA-R6-missing-or-unauthorized-linkage-unknown","property":"(f) Missing or unauthorized linkage does not establish an authority relationship.","setup":"As IA-R5, but the linkage artifact is absent, or is presented by a party not authorized to issue it (wrong issuer)."}],"meta":{"companion_test":"tests/test_ilja_regression.py (a synthetic model; its passing shows the stated properties hold in that model, nothing more)","generated":"2026-12-16","purpose":"Targeted regression cases for the IA-T3/IA-T8 conflict identified in the independent assessment by Ilja Radusch (Fraunhofer FOKUS), run report 2026-12-16, against scenarios at commit 21f7694. These cases test ONLY the proposed evidence properties stated in each case.","synthetic_data":"ALL values in this file are SYNTHETIC fixtures invented for these cases. Nothing here is output from a running system, production behaviour, independent validation, or a conformance result for any implementation."}}
+{
+ "cases": [
+  {
+   "expected": "The two acknowledgements have identical field sets and identical claim kinds. Neither contains a grant identifier, nor any field whose presence or value depends on a server-side lookup of the presented token.",
+   "id": "IA-R1-no-recognition-leak-token-named",
+   "property": "(a) Known versus unknown token requests do not expose grant recognition through acknowledgement fields.",
+   "setup": "Two token-named requests: one presenting a token the receiver issued, one presenting a never-issued token. Acknowledgement construction binds only a digest of the value as presented, plus request identifier and received time."
+  },
+  {
+   "expected": "A verifier holding the presented selector can recompute the digest and join the acknowledgement to the request. The acknowledgement contains no server-resolved grant identifier beyond the digest of what was presented, and no digest of the subject_proof_token or of caller authentication material.",
+   "id": "IA-R2-presented-selector-binding",
+   "property": "(b) Requester-presented single-grant selectors can support acknowledgement binding without recognition-dependent enrichment.",
+   "setup": "A grant-named request presents a single-grant selector (dlg_id) in the issuer's namespace. The acknowledgement binds a typed, issuer-scoped digest of the selector as presented, plus the request identifier."
+  },
+  {
+   "expected": "Digests of the two presented selectors differ, so acknowledgements for the two grants are distinguishable even though subject and actor identifiers are identical. Joining on sub or act.sub alone remains ambiguous (see IA-T8).",
+   "id": "IA-R3-two-grants-distinguishable",
+   "property": "(c) Two distinct grants for the same subject or actor remain distinguishable.",
+   "setup": "Two grants for the same subject (sub) and the same actor (act.sub / client) receive distinct AS-minted selectors dlg_id_1 != dlg_id_2."
+  },
+  {
+   "expected": "A pre-revocation artifact and a post-revocation artifact naming the same (iss, dlg_id) join directly. No pre/post reference-mapping or linkage artifact is required, and none is mandated.",
+   "id": "IA-R4-stable-identity-no-linkage-artifact",
+   "property": "(d) Stable grant identifiers do not require unnecessary state-linkage records.",
+   "setup": "Fraunhofer model: the stable grant identity (iss, dlg_id) is assigned once at authorization and does not change when the grant is revoked; there is no separate state reference."
+  },
+  {
+   "expected": "Joining on the state reference alone fails for the true pair. With the linkage artifact, a verifier can join ref_pre and ref_post to the same authority without trusting an unauthenticated assertion.",
+   "id": "IA-R5-changing-state-requires-linkage",
+   "property": "(e) Changing state references require independently verifiable linkage.",
+   "setup": "AlgoVoi model: mandate_ref is a hash over mandate state including revocation_state, so revocation changes the reference from ref_pre to ref_post != ref_pre. A linkage artifact issued by the authority names both references under the same stable authority identity."
+  },
+  {
+   "expected": "The verifier's conclusion is UNKNOWN: the artifacts neither establish nor refute that ref_pre and ref_post concern the same authority. Unknown is not a pass, not a fail of the underlying revocation, and not evidence of distinct authorities.",
+   "id": "IA-R6-missing-or-unauthorized-linkage-unknown",
+   "property": "(f) Missing or unauthorized linkage does not establish an authority relationship.",
+   "setup": "As IA-R5, but the linkage artifact is absent, or is presented by a party not authorized to issue it (wrong issuer)."
+  },
+  {
+   "id": "IA-R7-uniform-path-uniform-issuance",
+   "property": "(g) On a path that returns a uniform response, receipt issuance is uniform for authenticated requests, across success and failure outcomes alike.",
+   "setup": "Uniform path (Ilja's deployment): every request from an authenticated client gets 200 empty body - own token, unknown token, another client's token, repeat; grant-named: unknown dlg_id, non-token proof, another client's proof, delegated token as proof, valid request.",
+   "expected": "Per Ilja's formulation: 'the AS issues a receipt exactly when it returns its uniform success response, and never with an error response.' Every authenticated request that gets the uniform answer gets a receipt; issuance is never conditioned on outcome."
+  },
+  {
+   "id": "IA-R8-distinguishable-error-path-no-receipt-on-error",
+   "property": "(h) On a path that returns distinguishable errors, a request refused with a distinguishable error keeps that error and gets no receipt (Caleb Dyer's position, which Ilja's boundary agrees with).",
+   "setup": "Failed client authentication on Ilja's server: 401 invalid_client, the only distinguishable response in his measured run.",
+   "expected": "Error response, no receipt. Receipt issuance and error responses are mutually exclusive."
+  },
+  {
+   "id": "IA-R9-client-auth-vs-subject-proof-gates",
+   "property": "(i) Client authentication and subject-proof validation are SEPARATE gates; issuance follows the response the request gets, per gate combination.",
+   "setup": "Four combinations on the grant-named path: (1) client auth pass + proof valid; (2) client auth pass + proof invalid/foreign/not-a-token/delegated-token-as-proof; (3) client auth FAIL; (4) client auth pass + unknown dlg_id.",
+   "expected": "(1),(2),(4): the request passes client authentication and gets the uniform 200, so it gets a receipt - including (2), where subject-proof validation fails: on Ilja's uniform path a failed proof still gets the uniform answer and so a receipt (his measured run: failed/foreign/delegated proofs all got 200). (3): distinguishable 401 error, no receipt. SILENCE FLAG: Ilja does not separately discuss a deployment whose grant-named path returns a distinguishable error for proof failure; in such a deployment his stated rule ('never with an error response') would imply no receipt there, but he does not say so explicitly - recorded as derived-from-his-rule, not quoted."
+  },
+  {
+   "id": "IA-R10-intermediary-presentation",
+   "property": "(j) An intermediary that shows a received-only receipt to the end user must not present it as evidence that the grant ended / the user is disconnected / revocation was enforced.",
+   "setup": "Ilja's resource server is the intermediary: it sends the grant-named request on the user's instruction and could show the user what came back. The same receipt follows a request that ended the grant and one that ended nothing (unknown dlg_id, failed proof).",
+   "expected": "A presentation labelling the received-only receipt as 'disconnected', 'revoked', or 'grant ended' FAILS this property. A compliant presentation labels it as receipt of the request only; evidence of effect comes from the AS (e.g. introspection reporting the grant's tokens inactive) or from a later statement."
+  }
+ ],
+ "meta": {
+  "companion_test": "tests/test_ilja_regression.py (a synthetic model; its passing shows the stated properties hold in that model, nothing more)",
+  "generated": "2026-12-16",
+  "purpose": "Targeted regression cases for the IA-T3/IA-T8 conflict identified in the independent assessment by Ilja Radusch (Fraunhofer FOKUS), run report 2026-12-16, against scenarios at commit 21f7694. These cases test ONLY the proposed evidence properties stated in each case.",
+  "synthetic_data": "ALL values in this file are SYNTHETIC fixtures invented for these cases. Nothing here is output from a running system, production behaviour, independent validation, or a conformance result for any implementation.",
+  "second_addition": "Cases IA-R7..IA-R10 added 2026-12-16 from Ilja Radusch's second email of 2026-12-16T08:36:11Z (issuance boundary and intermediary presentation). His proposals, one implementer's, not WG consensus."
+ }
+}

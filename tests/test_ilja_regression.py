@@ -66,6 +66,10 @@ def test_cases_file_present_and_synthetic():
         "IA-R4-stable-identity-no-linkage-artifact",
         "IA-R5-changing-state-requires-linkage",
         "IA-R6-missing-or-unauthorized-linkage-unknown",
+        "IA-R7-uniform-path-uniform-issuance",
+        "IA-R8-distinguishable-error-path-no-receipt-on-error",
+        "IA-R9-client-auth-vs-subject-proof-gates",
+        "IA-R10-intermediary-presentation",
     ]
 
 
@@ -148,3 +152,61 @@ def test_r6_missing_or_unauthorized_linkage_is_unknown():
     incomplete = {"issuer": ISS, "stable_authority": "M1",
                   "ref_pre": ref_pre, "ref_post": _state_ref("mandate:M2|x")}
     assert _join_changing_refs(ref_pre, ref_post, incomplete) == "unknown"
+
+
+# (g)-(j) IA-R7..IA-R10: issuance boundary and presentation ---------------
+# From Ilja Radusch's second email, 2026-12-16T08:36:11Z. His rule, in his
+# words: "the AS issues a receipt exactly when it returns its uniform
+# success response, and never with an error response."
+
+UNIFORM = "uniform-200"
+ERROR = "error-401-invalid_client"
+
+
+def issue(client_authenticated, response_kind, proof_valid=None):
+    """Synthetic issuance model following Ilja's boundary.
+
+    Client authentication and subject-proof validation are separate
+    gates. On his uniform grant-named path, a proof failure does NOT
+    change the response kind (still the uniform 200), so a receipt
+    issues; only a distinguishable error response excludes a receipt.
+    """
+    if not client_authenticated:
+        return {"response": ERROR, "receipt": False}
+    return {"response": response_kind, "receipt": response_kind == UNIFORM}
+
+
+def test_r7_uniform_path_issues_receipt_for_all_authenticated_outcomes():
+    outcomes = ["own token", "unknown token", "another client's token",
+                "repeat", "unknown dlg_id", "proof not a token",
+                "another client's proof", "delegated token as proof",
+                "valid request"]
+    for _ in outcomes:
+        r = issue(client_authenticated=True, response_kind=UNIFORM)
+        assert r["receipt"] is True
+
+
+def test_r8_error_response_never_carries_a_receipt():
+    r = issue(client_authenticated=False, response_kind=ERROR)
+    assert r["response"] == ERROR and r["receipt"] is False
+
+
+def test_r9_client_auth_and_subject_proof_are_separate_gates():
+    # auth pass + proof valid -> uniform 200 -> receipt
+    assert issue(True, UNIFORM, proof_valid=True)["receipt"] is True
+    # auth pass + proof INVALID -> still uniform 200 on this path -> receipt
+    assert issue(True, UNIFORM, proof_valid=False)["receipt"] is True
+    # auth FAIL (proof irrelevant) -> distinguishable error -> no receipt
+    assert issue(False, ERROR, proof_valid=True)["receipt"] is False
+    assert issue(False, ERROR, proof_valid=False)["receipt"] is False
+
+
+def test_r10_received_only_receipt_must_not_be_presented_as_effect():
+    def compliant(presentation_label):
+        return presentation_label in {"request received",
+                                      "revocation request received"}
+
+    assert compliant("revocation request received")
+    assert not compliant("disconnected")
+    assert not compliant("revoked")
+    assert not compliant("grant ended")
