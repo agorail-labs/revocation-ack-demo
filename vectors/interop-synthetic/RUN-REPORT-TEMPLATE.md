@@ -13,7 +13,7 @@ expected semantics is as valuable as one that records a pass — use the
 semantic-objections section.
 
 The scenarios themselves are in `revocation-ack-interop-synthetic.json`
-(cases IA-T1 … IA-T7). They are semantic scenarios, not an executed
+(cases IA-T1 … IA-T8). They are semantic scenarios, not an executed
 conformance suite; this report is where an actual run gets recorded.
 
 ---
@@ -83,15 +83,18 @@ should not have been).
 - IA-T3:
 - IA-T4:
 - IA-T5:
-- IA-T6:
-- IA-T7:
-- IA-T8:
+- IA-T6: revocation retry idempotence; executor execution replay prevention; acknowledgement verification, retention and non-credential properties (report separately).
+- IA-T7: runtime fail-closed decision; recorded claim; retrospective verification of the reason (report separately; identify retained fault evidence or mark absent/unknown).
+- IA-T8: stable mandate identity versus terms digest or human key; authenticated evidence of state linkage; authority continuity under key rotation, if applicable.
 
 ## Closeout 2026-12-16 additions
 
 - For IA-T4, record separately: the stable authority identity each artifact names, and the specific authority-state/version reference each artifact names. If the state reference changed across revocation, state what verifiable pre/post linkage you used.
 - Distinguish, where relevant, acknowledgement-signing-key rotation from rotation of the human authority's signing key; report them separately.
 - "Not applicable" must name the role your system does not fill (requester / receiver / executor / verifier / remote endpoint / local envelope) — it is an explicit outcome, not an omission.
+
+- For IA-T4, report what evidence supports each causal edge and mark relative ordering unknown where that evidence is missing. A matching identity alone does not establish order.
+- For IA-T8, specify whether a linkage record is signed or independently derived from authenticated evidence, who is authorized to assert the transition, and what binds the ordered references to the same authority. A content address alone is not authentication.
 
 ## Semantic objections
 
@@ -108,6 +111,7 @@ in which case you are objecting to.
 
 ## Summary
 
-- Cases run: _ of 7
+- Cases with outcomes recorded: _ of 8
+- Cases actually exercised (separately from not run / not applicable):
 - Headline divergences (if any):
 - May this report be quoted / linked publicly? (yes / no / ask first)
