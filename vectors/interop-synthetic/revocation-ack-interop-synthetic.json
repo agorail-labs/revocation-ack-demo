@@ -89,7 +89,12 @@
      "t": "t0+60"
     }
    ],
-   "title": "Acknowledgements for a live authority and for an unrecognised authority make the same kind of claim: receipt only"
+   "title": "Acknowledgements for a live authority and for an unrecognised authority make the same kind of claim: receipt only",
+   "ilja_2026_12_16_addendum": {
+    "source": "Independent assessment by Ilja Radusch (Fraunhofer FOKUS), run report 2026-12-16 against scenarios at 21f7694; semantic objection recorded verbatim in that report.",
+    "resolution": "For a TOKEN-named request, the acknowledgement binds ONLY to the target as presented by the requester (digest of the presented token). It MUST NOT acquire a server-resolved grant identifier: a field whose presence or value depends on a server-side lookup of the presented token would disclose recognition, contradicting this case. IA-T8's stable-identity naming applies to a token-named acknowledgement ONLY as a digest of a value the requester presented (Ilja's proposed sentence, adopted).",
+    "separate_artifact": "Any additional evidence linking a presented token to a stable grant identity or to a subsequent authority state belongs in a SEPARATE, appropriately authorized artifact (e.g. a later statement), never as recognition-dependent enrichment of the received-only acknowledgement."
+   }
   },
   {
    "acceptable_outcomes": "the execution attempt may be refused fail-closed, may complete inside a declared in-flight window, or may complete because the revocation was not yet effective; the test constrains the evidence, not the outcome",
@@ -130,6 +135,11 @@
     "not_applicable": "A system whose role does not include the decision, receipt, or execution role in this timeline reports that role's observation as not applicable, with the role stated, rather than pass/fail (see RUN-REPORT-TEMPLATE.md).",
     "key_rotation_distinction": "Rotation of an acknowledgement-signing key (the receiver's receipt-signing key; old receipts must still verify against retired public keys, IA-T6) is distinct from rotation of the human authority's signing key: in AlgoVoi's set_envelope() model a revocation signed under a rotated human key is refused as a different authority, so human-key rotation changes the authority identity test itself and is not a mere re-keying of the receipt channel.",
     "scope_distinction": "A remote revocation endpoint (OAuth RFC 7009-style, receiver attests receipt) and a local authenticated envelope replacement (AlgoVoi set_envelope(): new envelope signed with the same human key, no remote receipt, invalid swap refused and emits nothing) are different scopes; T5's foreign-requester question has no direct analogue in the local model and is not applicable there, not a failure."
+   },
+   "ilja_2026_12_16_addendum": {
+    "source": "Ilja Radusch run report 2026-12-16 (IA-T4 not applicable to his system: decision/executor roles are resource servers).",
+    "stable_identity_clarification": "In the Fraunhofer model the stable authority identity is the pair (iss, dlg_id), assigned once at authorization; revocation changes the grant's liveness, NOT its identifier, and there is no separate state reference. Where authority identity is stable across revocation in this way, NO pre/post reference-mapping artifact is required or mandated.",
+    "changing_state_references": "Where a state reference DOES change across revocation (AlgoVoi model: mandate_ref is a hash over state including revocation_state), sufficient verifiable linkage to the same authority is required (see IA-T8); missing linkage leaves the relationship UNKNOWN, not disproven and not established."
    }
   },
   {
@@ -266,7 +276,13 @@
     ]
    },
    "not_claimed": "that any particular stable-identifier format is required; the case states the semantic requirement that a join key must be stable across the state change it is used to cross and specific enough to distinguish distinct mandates of the same principal",
-   "clock_assumptions": "Ordering of D1 before revocation before Ack is causal (each artifact names the state it relied on / produced); wall-clock times alone do not establish it absent clock trust, per IA-T4."
+   "clock_assumptions": "Ordering of D1 before revocation before Ack is causal (each artifact names the state it relied on / produced); wall-clock times alone do not establish it absent clock trust, per IA-T4.",
+   "ilja_2026_12_16_addendum": {
+    "source": "Ilja Radusch run report 2026-12-16: IA-T8 'pass (identity part, code-derived); linkage not applicable' for his system, plus the IA-T3/IA-T8 semantic objection.",
+    "two_models": "This case is now explicitly TWO-MODEL. (1) Stable-identity model (Fraunhofer): stable grant identity (iss, dlg_id) does not change on revocation, so the join is direct and NO pre/post linkage artifact is needed. (2) Changing-reference model (AlgoVoi): the state reference changes on revocation, so a join requires an explicit, independently verifiable linkage to the same stable authority; the original counterexample (state-hash-only join fails; human-identity-only join ambiguous) applies to this model.",
+    "token_named_guard": "For a token-named request, neither model permits the acknowledgement to name a server-resolved stable identity: it names the stable identity only as a digest of a value the requester presented (see IA-T3 addendum). Grant-named requests may bind a digest of the presented single-grant selector, typed and issuer-scoped.",
+    "missing_linkage": "Where linkage is required (model 2) and is missing or unauthorized, the verifier's conclusion is UNKNOWN: the artifacts neither establish nor refute that they concern the same authority."
+   }
   }
  ],
  "meta": {
