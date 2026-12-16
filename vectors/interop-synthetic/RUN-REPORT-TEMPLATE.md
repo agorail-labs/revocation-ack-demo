@@ -70,6 +70,7 @@ outcome — redacted or synthetic artifacts are fine.
 | IA-T5 unauthorised request | | | |
 | IA-T6 replay and privacy | | | |
 | IA-T7 uncertain evidence | | | |
+| IA-T8 join counterexample | | | |
 
 ## Per-case notes
 
@@ -84,6 +85,13 @@ should not have been).
 - IA-T5:
 - IA-T6:
 - IA-T7:
+- IA-T8:
+
+## Closeout 2026-12-16 additions
+
+- For IA-T4, record separately: the stable authority identity each artifact names, and the specific authority-state/version reference each artifact names. If the state reference changed across revocation, state what verifiable pre/post linkage you used.
+- Distinguish, where relevant, acknowledgement-signing-key rotation from rotation of the human authority's signing key; report them separately.
+- "Not applicable" must name the role your system does not fill (requester / receiver / executor / verifier / remote endpoint / local envelope) — it is an explicit outcome, not an omission.
 
 ## Semantic objections
 
