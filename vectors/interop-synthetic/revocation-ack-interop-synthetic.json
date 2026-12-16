@@ -33,7 +33,7 @@
     "verifier_can": [
      "identify exactly what is bound: a digest of the authority value as presented in that request (R3), together with a request identifier unique to that request (R5); a request presenting a different value is a different request, even if it is meant to denote the same underlying authority",
      "distinguish ack_1, ack_2, ack_3 by request identifier; ack_1 and ack_3 share the authority reference but not the request identifier or received time",
-     "detect any swap: ack_2 is authentic, but it does not bind to request 1 or request 3 \u2014 its authority reference and request identifier match request 2 only; swap detection is a binding mismatch, not a signature failure",
+     "detect any swap: ack_2 is authentic, but it does not bind to request 1 or request 3 — its authority reference and request identifier match request 2 only; swap detection is a binding mismatch, not a signature failure",
      "join the later statement to the request it completes: the shared authority hash (R9) joins it to authority_A but is ambiguous between request 1 and request 3, which both concern authority_A; only the request identifier (R10), where the statement carries it, identifies which of the two requests it completes",
      "keep the later statement's effective time distinct from each ack's received time (R11)"
     ],
@@ -43,7 +43,7 @@
     ]
    },
    "id": "IA-T2-binding",
-   "not_claimed": "a format for the later statement (the draft leaves its format and delivery open); that request 3 is a replay of request 1 \u2014 it is a second, distinct request with its own identifier and received time, and identical-retry behaviour is IA-T6; or that the binding prevents a request from being submitted twice \u2014 it lets a verifier detect a swapped or misattributed acknowledgement, and no more",
+   "not_claimed": "a format for the later statement (the draft leaves its format and delivery open); that request 3 is a replay of request 1 — it is a second, distinct request with its own identifier and received time, and identical-retry behaviour is IA-T6; or that the binding prevents a request from being submitted twice — it lets a verifier detect a swapped or misattributed acknowledgement, and no more",
    "test": "T2 binding to the originating request",
    "timeline": [
     {
@@ -98,10 +98,10 @@
   },
   {
    "acceptable_outcomes": "the execution attempt may be refused fail-closed, may complete inside a declared in-flight window, or may complete because the revocation was not yet effective; the test constrains the evidence, not the outcome",
-   "clock_assumptions": "the three timestamps do not come from one clock: decision and execution times are recorded on the executor's clock, the received time on the receiver's clock, and a later statement's effective time on its issuer's clock. The synthetic timeline writes all of them on a single idealized clock; a real run must state each artifact's clock source. Cross-system wall-clock ordering is only as reliable as the trust in, and the synchronization between, those clocks \u2014 with skewed clocks the wall-clock order can invert while the causal order is unchanged. What the artifacts establish directly is the causal order (the decision record names the pre-revocation state it relied on; the acknowledgement attests receipt; the executor's record shows the attempt and the state it acted on), not a synchronized global timeline",
+   "clock_assumptions": "the three timestamps do not come from one clock: decision and execution times are recorded on the executor's clock, the received time on the receiver's clock, and a later statement's effective time on its issuer's clock. The synthetic timeline writes all of them on a single idealized clock; a real run must state each artifact's clock source. Cross-system wall-clock ordering is only as reliable as the trust in, and the synchronization between, those clocks — with skewed clocks the wall-clock order can invert while the causal order is unchanged. What the artifacts establish directly is the causal order (the decision record names the pre-revocation state it relied on; the acknowledgement attests receipt; the executor's record shows the attempt and the state it acted on), not a synchronized global timeline",
    "expected_observations": {
     "verifier_can": [
-     "order the three events from artifacts: decision time (decision record, executor's clock), received time (acknowledgement, receiver's clock), execution attempt (executor's record) \u2014 as a causal order, subject to this case's clock_assumptions",
+     "order the three events from artifacts: decision time (decision record, executor's clock), received time (acknowledgement, receiver's clock), execution attempt (executor's record) — as a causal order, subject to this case's clock_assumptions",
      "confirm the decision record still names the pre-revocation state it relied on; it was not retroactively rewritten",
      "if a later statement exists, place its effective time in the same order, on its issuer's clock and under the same clock_assumptions"
     ],
@@ -140,6 +140,10 @@
     "source": "Ilja Radusch run report 2026-12-16 (IA-T4 not applicable to his system: decision/executor roles are resource servers).",
     "stable_identity_clarification": "In the Fraunhofer model the stable authority identity is the pair (iss, dlg_id), assigned once at authorization; revocation changes the grant's liveness, NOT its identifier, and there is no separate state reference. Where authority identity is stable across revocation in this way, NO pre/post reference-mapping artifact is required or mandated.",
     "changing_state_references": "Where a state reference DOES change across revocation (AlgoVoi model: mandate_ref is a hash over state including revocation_state), sufficient verifiable linkage to the same authority is required (see IA-T8); missing linkage leaves the relationship UNKNOWN, not disproven and not established."
+   },
+   "evidence_scope_addendum": {
+    "causal_order": "An identity join alone proves no ordering. Each claimed causal edge needs evidence of dependence (e.g. an authenticated request/decision reference, or a committed sequence scoped to the same ledger). If absent, the relative order is unknown; wall-clock times do not repair the missing edge.",
+    "state_identity": "Stable identity can establish that two artifacts concern the same authority when authenticated and scoped; it does not establish that a transition occurred, was authorized, or was enforced."
    }
   },
   {
@@ -147,16 +151,16 @@
     "verifier_can": [
      "confirm authority_A remained usable by requester_A at t0+60 (no effect from either earlier request)",
      "confirm the system's behaviour for these cases matches its documented policy (one of: normal error response and no signed receipt; or uniform received-only response with the foreign authority not revoked)",
-     "distinguish reflection from leakage: a response that merely reflects the value requester_B itself presented is not a leak; a leak is information B did not supply \u2014 that authority_A exists, what state it is in, or who holds it"
+     "distinguish reflection from leakage: a response that merely reflects the value requester_B itself presented is not a leak; a leak is information B did not supply — that authority_A exists, what state it is in, or who holds it"
     ],
     "verifier_cannot": [
      "as requester_B, learn from any response whether authority_A exists, is active, or who holds it",
      "as requester_B, obtain an artifact a verifier would read as evidence about authority_A",
-     "read an acknowledgement issued to requester_B under a uniform-response policy as evidence that authority_A exists, is active, or was affected: its authority reference is a digest of the value requester_B itself presented, so the artifact proves only that B's request was received \u2014 evidence of request receipt is not evidence of authority existence (see IA-T3, R7)"
+     "read an acknowledgement issued to requester_B under a uniform-response policy as evidence that authority_A exists, is active, or was affected: its authority reference is a digest of the value requester_B itself presented, so the artifact proves only that B's request was received — evidence of request receipt is not evidence of authority existence (see IA-T3, R7)"
     ]
    },
    "id": "IA-T5-unauthorised-request",
-   "not_claimed": "which of the two documented policies is correct (the draft records this as an open issue and this case tests either, provided no-effect and no-leak hold); or whether the failed-authentication request in step 2 receives any artifact at all \u2014 that too is part of the system's documented policy, provided any artifact issued is received-only and leaks nothing",
+   "not_claimed": "which of the two documented policies is correct (the draft records this as an open issue and this case tests either, provided no-effect and no-leak hold); or whether the failed-authentication request in step 2 receives any artifact at all — that too is part of the system's documented policy, provided any artifact issued is received-only and leaks nothing",
    "test": "T5 unauthorised or refused revocation requests",
    "timeline": [
     {
@@ -212,13 +216,18 @@
      "t": "t0+86400"
     }
    ],
-   "title": "Retries do not double-count; old acknowledgements still verify; an acknowledgement is not a credential"
+   "title": "Retries do not double-count; old acknowledgements still verify; an acknowledgement is not a credential",
+   "executor_scope_addendum": {
+    "receiver": "Test revocation retry idempotence against the authority-state transition itself; count effects, not receipts or execution attempts.",
+    "executor": "Separately test duplicate execution identifiers against the executor's committed effects. A duplicate charge being refused establishes execution replay prevention, not revocation retry idempotence. Conversely, revocation idempotence alone proves nothing about executor replay prevention.",
+    "reporting": "Report the receiver and executor properties separately; mark an absent role not applicable. Retain the acknowledgement replay, retired-key verification and non-credential observations unchanged."
+   }
   },
   {
    "expected_observations": {
     "verifier_can": [
      "run A: confirm at most one revocation effect, and a final artifact set that is consistent (no two artifacts claiming different received times for one request without distinguishable request identifiers)",
-     "run B: observe the documented behaviour \u2014 either refusal before any effect, or effect with the absence of the acknowledgement itself reported; in neither case was the requester silently left believing it holds evidence it does not hold",
+     "run B: observe the documented behaviour — either refusal before any effect, or effect with the absence of the acknowledgement itself reported; in neither case was the requester silently left believing it holds evidence it does not hold",
      "run C: conclude exactly one thing from the acknowledgement: a request was received at the received time"
     ],
     "verifier_cannot": [
@@ -243,7 +252,41 @@
      "t": "t0"
     }
    ],
-   "title": "Lost acknowledgements, an issuer that cannot sign, and a later statement that never arrives leave uncertainty labelled as uncertainty"
+   "title": "Lost acknowledgements, an issuer that cannot sign, and a later statement that never arrives leave uncertainty labelled as uncertainty",
+   "executor_scope_addendum": {
+    "objective": "Separate the runtime safety decision, the recorded claim about that decision, and independent retrospective verification of the reason.",
+    "matched_cases": [
+     {
+      "id": "IA-T7-E1",
+      "retained_policy": "allow",
+      "runtime_fault": true,
+      "runtime_decision": "deny",
+      "retained_fault_evidence": "absent",
+      "offline_policy": "allow",
+      "verified_explanation": "unknown"
+     },
+     {
+      "id": "IA-T7-E2",
+      "retained_policy": "allow",
+      "runtime_fault": true,
+      "runtime_decision": "deny",
+      "retained_fault_evidence": "authenticated-and-bound",
+      "offline_policy": "allow",
+      "verified_explanation": "established-under-assumed-trust"
+     },
+     {
+      "id": "IA-T7-E3",
+      "retained_policy": "allow",
+      "runtime_fault": false,
+      "runtime_decision": "allow",
+      "retained_fault_evidence": "absent",
+      "offline_policy": "allow",
+      "verified_explanation": "not-applicable"
+     }
+    ],
+    "expected": "E1 and E2 both fail closed at runtime. E1 cannot independently establish the transient denial reason from retained artifacts. Recomputing ALLOW from a snapshot does not establish that execution was admitted or that a DENY was fabricated. E2 may establish a fault-based explanation if an authenticated, authorized fault observation is bound to the same decision and relevant context and its issuer is trusted for that observation. A bare, self-reported, untrusted, or unrelated fault claim is insufficient.",
+    "not_claimed": "No required fault-evidence format, new acknowledgement field, requirement that every denial be offline-recomputable, or implication that an authenticated assertion proves external ground truth. The original receiver cases A-C remain separate."
+   }
   },
   {
    "id": "IA-T8-join-counterexample",
@@ -287,6 +330,12 @@
     "two_models": "This case is now explicitly TWO-MODEL. (1) Stable-identity model (Fraunhofer): stable grant identity (iss, dlg_id) does not change on revocation, so the join is direct and NO pre/post linkage artifact is needed. (2) Changing-reference model (AlgoVoi): the state reference changes on revocation, so a join requires an explicit, independently verifiable linkage to the same stable authority; the original counterexample (state-hash-only join fails; human-identity-only join ambiguous) applies to this model.",
     "token_named_guard": "For a token-named request, neither model permits the acknowledgement to name a server-resolved stable identity: it names the stable identity only as a digest of a value the requester presented (see IA-T3 addendum). Grant-named requests may bind a digest of the presented single-grant selector, typed and issuer-scoped.",
     "missing_linkage": "Where linkage is required (model 2) and is missing or unauthorized, the verifier's conclusion is UNKNOWN: the artifacts neither establish nor refute that they concern the same authority."
+   },
+   "linkage_scope_addendum": {
+    "binding": "The received-only acknowledgement binds only the presented target and request; read the historical illustrative post-state Ack in the earlier timeline as the separate, appropriately authorized state/linkage artifact when recognition-dependent fields would otherwise be introduced. No server-resolved state or stable identity is added to a token-named receipt.",
+    "stable_terms": "A digest of common policy terms can be identical for distinct mandates even if it stays stable across a state transition. A human key identifies a key holder, not a particular mandate.",
+    "key_continuity": "Key pinning can prevent unauthorized substitution. A key change does not alone establish continuity or a change of mandate identity: use the authority model's authorized continuity evidence, or treat continuity as unknown. A model that treats re-keying as a new authority may report that policy; no mandate continuity across rotation is required here.",
+    "derived_linkage": "A content address binds bytes, not the origin or truth of the transition. A separate linkage signature is not necessarily required if the verifier independently derives the relationship from authenticated evidence binding both ordered state references to the same stable authority and relevant transition. Otherwise the link is unknown. Such linkage is not a signed receiver acknowledgement."
    }
   }
  ],
@@ -296,7 +345,7 @@
    "authority_A": "SYNTHETIC-TOKEN-A (high-entropy test value, never a real credential)",
    "authority_B": "SYNTHETIC-TOKEN-B",
    "authority_unknown": "SYNTHETIC-TOKEN-NEVER-ISSUED",
-   "clock": "times are epoch seconds on a single idealized synthetic timeline; t0 = 1900000000. In a real run, each timestamp is taken from the clock of the party that recorded that event (received time: the receiver's clock; decision and execution times: the executor's clock), and cross-system ordering is only as reliable as the trust in and synchronization between those clocks \u2014 see the clock_assumptions field of IA-T4",
+   "clock": "times are epoch seconds on a single idealized synthetic timeline; t0 = 1900000000. In a real run, each timestamp is taken from the clock of the party that recorded that event (received time: the receiver's clock; decision and execution times: the executor's clock), and cross-system ordering is only as reliable as the trust in and synchronization between those clocks — see the clock_assumptions field of IA-T4",
    "receiver_key": "SYNTHETIC-TEST-KEY-RECEIVER-1 (placeholder; published for verification in the test environment)",
    "signature_placeholder": "SYNTHETIC-SIGNATURE-PLACEHOLDER"
   },
@@ -308,8 +357,8 @@
    "requester": "the party asking for revocation (client, principal or mandate holder)",
    "verifier": "a third party checking artifacts afterwards, from public material only"
   },
-  "specification": "draft-garg-oauth-revocation-acknowledgement-03, requirements R1-R11 and Appendix A candidate profile; test definitions T1-T7 of the accompanying interoperability proposal (INTEROP-PROPOSAL.md)",
-  "synthetic_data": "ALL tokens, mandates, keys, identities, times and signatures in this file are SYNTHETIC test fixtures. Signature values are placeholders. Nothing here is evidence that any system passes these cases, and no external implementation has run them. These cases are semantic scenarios that define expected observations; they are NOT executed conformance tests, and this file records no pass/fail result for any system.",
+  "specification": "draft-garg-oauth-revocation-acknowledgement-03, requirements R1-R11 and Appendix A candidate profile; test definitions T1-T8 of the accompanying interoperability proposal (INTEROP-PROPOSAL.md)",
+  "synthetic_data": "ALL tokens, mandates, keys, identities, times and signatures in this file are SYNTHETIC test fixtures. Signature values are placeholders. Nothing here is evidence that any system passes these cases, and this file does not contain the results of any external implementation runs. These cases are semantic scenarios that define expected observations; they are NOT executed conformance tests, and this file records no pass/fail result for any system.",
   "vectors_version": "interop-synthetic 0.1"
  }
 }
