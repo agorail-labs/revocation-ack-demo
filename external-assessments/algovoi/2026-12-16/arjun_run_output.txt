@@ -1,0 +1,14 @@
+T8 mandate_ref changes on revocation: sha256:a4f8cb5ee09 -> sha256:8976a5cf5ea
+T8 policy_bound_ref stable across revocation; identical-term COLLIDE: sha256:7febcafd309
+T8 set_envelope() returns None -> no stable auth-id / linkage artefact exists
+T4 pre-revocation decision: ALLOW, names state ref sha256:a4f8cb5ee09 | receipt sha256:a6e02f57c07
+T4 post-revocation decide(): DENY | reasons ['mandate: revoked: mandate revocation_state is not active', 'countersign: required']
+T4 ledger orders committed charges: entries = 1 | head = 145b1131e9a081dc56
+T5 rotated human key refused: envelope swap refused: different human key or payer
+T5 different payer refused: envelope swap refused: different human key or payer
+T6 duplicate charge_id refused at ledger (replay): replay: charge_id 'c1' already committed
+T6 replayed charge via decide(): DENY | reasons ['policy: replay']
+T7 ledger fault -> decide(): DENY | reasons ['ledger: another writer holds the ledger lock']
+T7 offline verify: does NOT recompute as DENY -> verdict: recomputes as ALLOW, receipt claims DENY; reasons: refusal reasons do not recompute (recomputed: [])
+T3 hostile input (float amount) -> DENY | reasons ['intent: amount must be a positive integer (minor units)'] | offline verify OK
+ALL CASE-RUN OBSERVATIONS CAPTURED
