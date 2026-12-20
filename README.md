@@ -28,6 +28,8 @@ injected clock. Not a specification, and not production code.
 
 The requirements are also stated as an Internet-Draft: [draft-garg-oauth-revocation-acknowledgement-00](https://datatracker.ietf.org/doc/draft-garg-oauth-revocation-acknowledgement/).
 
+For experimental -04 grant verification, see [single-grant receipts](docs/grant-receipts.md).
+
 ## How it works
 
 ```mermaid

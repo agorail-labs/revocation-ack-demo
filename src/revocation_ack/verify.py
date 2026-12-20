@@ -4,11 +4,12 @@ Verification is the profile's recipient processing, which RFC 8417
 Section 3 requires a profile to specify: signature against the issuer's
 JWKS, explicit typing, required claims, one event, the times agreeing
 with each other, and the bindings the revoker cares about — audience,
-nonce, token reference.
+nonce and the target presented by the requester.
 """
 
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass
 from typing import Any
 
@@ -76,6 +77,78 @@ def verify_acknowledgement(
     nonce: str | None = None,
     reference: str | None = None,
 ) -> Acknowledgement:
+    header, claims, event = _verify_envelope(
+        compact, jwks, issuer=issuer, audience=audience, nonce=nonce)
+    if "token_reference" not in event:
+        raise VerificationError("missing event field 'token_reference'")
+    if "target_type" in event or "target_digest" in event:
+        raise VerificationError("mixed token and selector targets")
+    if reference is not None and event["token_reference"] != reference:
+        raise VerificationError("token reference does not match")
+    return Acknowledgement(header=header, claims=claims, event=event)
+
+
+@dataclass(frozen=True)
+class GrantReceipt:
+    """A received-only result. No token reference or application time."""
+
+    received_at: int
+    txn: str
+    target_digest: str
+
+
+def verify_grant_acknowledgement(
+    compact: str,
+    jwks: dict[str, Any],
+    *,
+    issuer: str,
+    audience: str,
+    nonce: str,
+    dlg_id: str,
+) -> GrantReceipt:
+    """Verify an experimental -04 single-grant receipt using request-side inputs.
+
+    The caller supplies trusted issuer keys and the original, high-entropy
+    selector. This profile assumes the signing issuer assigned the selector.
+    """
+    for field, value in (("issuer", issuer), ("audience", audience),
+                         ("nonce", nonce), ("dlg_id", dlg_id)):
+        if not isinstance(value, str) or not value:
+            raise VerificationError(f"expected nonempty {field}")
+    if "|" in issuer:
+        raise VerificationError("issuer contains the profile delimiter")
+
+    _, claims, event = _verify_envelope(
+        compact, jwks, issuer=issuer, audience=audience, nonce=nonce)
+    if set(claims) != {"iss", "aud", "iat", "jti", "toe", "txn", "events"}:
+        raise VerificationError("unexpected grant receipt claims")
+    for name in ("txn", "jti"):
+        if not isinstance(claims[name], str) or not claims[name]:
+            raise VerificationError(f"expected nonempty {name}")
+    if set(event) != {"state", "nonce", "target_type", "target_digest"}:
+        raise VerificationError("unexpected grant receipt fields")
+    if event["state"] != "received" or event["target_type"] != "dlg_id":
+        raise VerificationError("expected a received-only dlg_id receipt")
+
+    # Match the C04 demo convention exactly. No URI or Unicode normalization.
+    try:
+        presented = f"{issuer}|dlg_id|{dlg_id}".encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise VerificationError("invalid UTF-8 input") from exc
+    expected = "sha256:" + hashlib.sha256(presented).hexdigest()
+    if event["target_digest"] != expected:
+        raise VerificationError("grant target digest does not match")
+    return GrantReceipt(claims["toe"], claims["txn"], expected)
+
+
+def _verify_envelope(
+    compact: str,
+    jwks: dict[str, Any],
+    *,
+    issuer: str | None,
+    audience: str | None,
+    nonce: str | None,
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
     try:
         header, claims = jws.verify(compact, jwks)
     except jws.JwsError as exc:
@@ -94,7 +167,7 @@ def verify_acknowledgement(
     event = events[EVENT_URI]
     if not isinstance(event, dict):
         raise VerificationError("event payload must be a JSON object")
-    for field_name in ("state", "token_reference", "nonce"):
+    for field_name in ("state", "nonce"):
         if field_name not in event:
             raise VerificationError(f"missing event field {field_name!r}")
     for field_name in _REMOVED_EVENT_FIELDS:
@@ -121,9 +194,7 @@ def verify_acknowledgement(
         raise VerificationError(f"audience {claims['aud']!r} is not {audience!r}")
     if nonce is not None and event["nonce"] != nonce:
         raise VerificationError("nonce does not bind this acknowledgement to the request")
-    if reference is not None and event["token_reference"] != reference:
-        raise VerificationError("token reference does not match")
-    return Acknowledgement(header=header, claims=claims, event=event)
+    return header, claims, event
 
 
 def classify(
