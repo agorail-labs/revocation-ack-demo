@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this coverage matrix, please cite it as below."
+title: "CEA Coverage Matrix: Garg OAuth Drafts vs. CEA/Vaultys Agentic-AI Delegation Requirements (Prospective Evaluation)"
+authors:
+  - family-names: Garg
+    given-names: Arjun
+date-released: 2026-12-21
+url: "https://github.com/agorail-labs/revocation-ack-demo/tree/cea-coverage-matrix-2026-12-21/cea-coverage"
+publisher:
+  name: "Agorail Labs"
+  url: "https://agorail.org"
+license: Apache-2.0
+references:
+  - title: "Delegation for Agentic AI in OAuth-Based Architectures: Requirements and Gap Analysis (draft-cea-list-vaultys-oauth-agent-deleg-reqs-gaps-00)"
+  - title: "A Signed Acknowledgement for OAuth Revocation Requests (draft-garg-oauth-revocation-acknowledgement-04)"
+  - title: "Evidence for Evaluating Changing Authorization: A Payments Case (draft-garg-audit-authorization-in-force-02)"
