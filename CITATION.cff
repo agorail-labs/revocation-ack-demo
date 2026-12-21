@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software or these test packages, please cite it as below."
+title: "Revocation acknowledgements — demonstration and interoperability test packages"
+authors:
+  - family-names: "Garg"
+    given-names: "Arjun"
+    orcid: "https://orcid.org/0009-0003-3474-0840"
+version: "guardaid-interop-v0.3.0"
+date-released: "2026-12-21"
+license: "Apache-2.0"
+url: "https://github.com/agorail-labs/revocation-ack-demo"
+repository-code: "https://github.com/agorail-labs/revocation-ack-demo"
+abstract: "A signed, timestamped acknowledgement for the party that revokes an OAuth token, plus the guardaid-interop-v0.3 package: neutral interoperability cases testing whether GUARDAID v0.3's dispenser sealed record and claim query satisfy the same cancellation-evidence properties without an additional signed receipt. Published by Arjun Garg under Agorail Labs (https://agorail.org)."
+keywords:
+  - "OAuth"
+  - "RFC 7009"
+  - "token revocation"
+  - "GUARDAID"
+  - "interoperability testing"

@@ -151,6 +151,18 @@ against two individual drafts that touch the same ground.
 `REQUIREMENTS.md` is one page on what an interoperable version would have
 to settle.
 
+## GUARDAID interoperability test package (guardaid-interop-v0.3.0)
+
+Added 21 December 2026, on branch `guardaid-interop-v0.3`: a neutral,
+expectations-first test package in `guardaid-interop-v0.3/` asking whether
+GUARDAID v0.3's existing cancellation-evidence mechanism (dispenser sealed
+record plus claim query, no separate signed acknowledgement) satisfies the
+evidence properties this project separates. Author: Arjun Garg. Hosting
+research initiative: Agorail Labs — https://agorail.org. The frozen
+expectations find that GUARDAID's mechanism satisfies most of the
+properties; the run report against the local reference model records
+20 of 20 cases passing. See `guardaid-interop-v0.3/README.md`.
+
 ## Running it
 
 Python 3.11+, one runtime dependency (`cryptography`), pytest for tests.

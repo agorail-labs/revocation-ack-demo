@@ -1,0 +1,113 @@
+{
+  "package": "guardaid-interop-v0.3",
+  "version": "guardaid-interop-v0.3.0",
+  "subject": "REFERENCE MODEL of the GUARDAID v0.3 description (not GUARDAID itself, not VITRIXY code)",
+  "mandate_ref_sha256": "a1fdf0e2ff0fd24297bf8a6f8bd0590943ae485b61425883f3d09e6ac897f5f3",
+  "counts": {
+    "total": 20,
+    "pass": 20,
+    "fail": 0
+  },
+  "results": [
+    {
+      "id": "PC-01",
+      "outcome": "pass",
+      "detail": "ticket issued+executed, cancellation recorded, period sealed, claim query found the entry"
+    },
+    {
+      "id": "GA-01",
+      "outcome": "pass",
+      "detail": "sealed entry states received time 1002 only; effect classified NOT ATTESTED from the entry alone"
+    },
+    {
+      "id": "GA-02",
+      "outcome": "pass",
+      "detail": "action completed at t=995 remains executed after cancellation; no reversal recorded"
+    },
+    {
+      "id": "GA-03",
+      "outcome": "pass",
+      "detail": "held_evidence before query: none; after export: verifies offline (PARTIALLY SATISFIES, as frozen)"
+    },
+    {
+      "id": "GA-04",
+      "outcome": "pass",
+      "detail": "cancellation never sent: claim query returns not_found; principal holds no proof of receipt"
+    },
+    {
+      "id": "GA-05",
+      "outcome": "pass",
+      "detail": "exported entry + inclusion proof + seal verify with dispenser public seal key only"
+    },
+    {
+      "id": "GA-06",
+      "outcome": "pass",
+      "detail": "received_at changed 1002->1000 after sealing: inclusion proof fails"
+    },
+    {
+      "id": "GA-07",
+      "outcome": "pass",
+      "detail": "original response dropped; re-query returns same entry, received_at=1002"
+    },
+    {
+      "id": "GA-08",
+      "outcome": "pass",
+      "detail": "claim query down: evidence state UNKNOWN; neither receipt nor effect inferred"
+    },
+    {
+      "id": "GA-09",
+      "outcome": "pass",
+      "detail": "entry and its raw package bind to mandate_ref of the cancellation actually presented; presenting it for another mandate fails the binding check"
+    },
+    {
+      "id": "GA-10",
+      "outcome": "pass",
+      "detail": "one byte altered in the stored raw cancellation package: signature verification / package hash fails"
+    },
+    {
+      "id": "GA-11",
+      "outcome": "pass",
+      "detail": "ticket issued t=990 executed at t=1030 (within 65s border); signed execution result names the same mandate hash"
+    },
+    {
+      "id": "GA-12",
+      "outcome": "pass",
+      "detail": "ticket request at t=1005 after cancellation: no ticket, no post-cancellation 'ticket issued' log entry"
+    },
+    {
+      "id": "GA-13",
+      "outcome": "pass",
+      "detail": "cancellation signed by non-mandate key: not processed, logged 'unprocessed request', issuance does not stop"
+    },
+    {
+      "id": "GA-14",
+      "outcome": "pass",
+      "detail": "package recorded exactly as received, not processed; refusal states the real reason (missing field 2, lists present fields)"
+    },
+    {
+      "id": "GA-15",
+      "outcome": "pass",
+      "detail": "query as a different principal returns the same not_found shape as a non-existent grant (model result; v0.3 does not specify this)"
+    },
+    {
+      "id": "GA-16",
+      "outcome": "pass",
+      "detail": "export contains only the queried grant's entry, its proof, the seal and the per-service pseudonym; no other grants, no action content beyond the action hash"
+    },
+    {
+      "id": "GA-17",
+      "outcome": "pass",
+      "detail": "a second, different seal for period 1 signed by the keeper's key also verifies: together they are evidence against the keeper (flagged, not hidden)"
+    },
+    {
+      "id": "NC-01",
+      "outcome": "pass",
+      "detail": "seal body signed with the attacker key fails verification against the dispenser seal key"
+    },
+    {
+      "id": "NC-02",
+      "outcome": "pass",
+      "detail": "sealing period 1 again after it closed is refused; the closed period is immutable in the model"
+    }
+  ]
+}
