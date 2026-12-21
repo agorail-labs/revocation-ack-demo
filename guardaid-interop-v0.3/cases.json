@@ -1,0 +1,145 @@
+{
+  "package": "guardaid-interop-v0.3",
+  "version": "guardaid-interop-v0.3.0",
+  "frozen_utc": "2026-12-21T12:26Z",
+  "note": "Expectations frozen before implementation. Synthetic data and test keys only. Reference model is a model of the GUARDAID v0.3 description, not GUARDAID itself.",
+  "pinned_inputs": {
+    "principal_seed_hex": "0101010101010101010101010101010101010101010101010101010101010101",
+    "dispenser_seal_seed_hex": "0202020202020202020202020202020202020202020202020202020202020202",
+    "attacker_seed_hex": "0303030303030303030303030303030303030303030303030303030303030303",
+    "mandate_canonical_json": "{\"actions\":[\"pay:invoice\"],\"balance\":3,\"expiry\":2000,\"grant_ref\":\"grant-001\",\"principal\":\"principal-pseudonym-svc1\",\"stop_mode\":1}",
+    "mandate_ref_sha256": "a1fdf0e2ff0fd24297bf8a6f8bd0590943ae485b61425883f3d09e6ac897f5f3",
+    "times": {
+      "ticket_T1_issued": 990,
+      "action_completed": 995,
+      "cancellation_signed": 1000,
+      "cancellation_received": 1002,
+      "ticket_request_after_cancel": 1005,
+      "period_1_seals": 1010
+    }
+  },
+  "cases": [
+    {
+      "id": "GA-01",
+      "area": "(i) receipt vs effect",
+      "property": "receipt proves arrival, not effect",
+      "guardaid_verdict_frozen": "SATISFIES"
+    },
+    {
+      "id": "GA-02",
+      "area": "(i) receipt vs effect",
+      "property": "completed action not undone",
+      "guardaid_verdict_frozen": "SATISFIES"
+    },
+    {
+      "id": "GA-03",
+      "area": "(ii) held vs issuer-only evidence",
+      "property": "evidence held only after claim-query export",
+      "guardaid_verdict_frozen": "PARTIALLY SATISFIES"
+    },
+    {
+      "id": "GA-04",
+      "area": "(ii) held vs issuer-only evidence",
+      "property": "no proof if cancellation never reached dispenser",
+      "guardaid_verdict_frozen": "DOES NOT SATISFY"
+    },
+    {
+      "id": "GA-05",
+      "area": "(iii) sealed-record verification",
+      "property": "inclusion proof verifies offline",
+      "guardaid_verdict_frozen": "SATISFIES"
+    },
+    {
+      "id": "GA-06",
+      "area": "(iii) sealed-record verification",
+      "property": "tampered entry fails inclusion",
+      "guardaid_verdict_frozen": "SATISFIES",
+      "control": "negative"
+    },
+    {
+      "id": "GA-07",
+      "area": "(iv) lost responses / unavailable query",
+      "property": "re-query returns same received_at",
+      "guardaid_verdict_frozen": "SATISFIES"
+    },
+    {
+      "id": "GA-08",
+      "area": "(iv) lost responses / unavailable query",
+      "property": "query unavailable => UNKNOWN, no inference",
+      "guardaid_verdict_frozen": "DOES NOT SATISFY (held evidence at that moment)"
+    },
+    {
+      "id": "GA-09",
+      "area": "(v) binding to presented cancellation",
+      "property": "proof for mandate A fails for mandate B",
+      "guardaid_verdict_frozen": "SATISFIES"
+    },
+    {
+      "id": "GA-10",
+      "area": "(v) binding to presented cancellation",
+      "property": "altered raw package breaks signature or inclusion",
+      "guardaid_verdict_frozen": "SATISFIES",
+      "control": "negative"
+    },
+    {
+      "id": "GA-11",
+      "area": "(vi) prior tickets vs cessation",
+      "property": "pre-cancellation ticket still executes, result names mandate hash",
+      "guardaid_verdict_frozen": "SATISFIES"
+    },
+    {
+      "id": "GA-12",
+      "area": "(vi) prior tickets vs cessation",
+      "property": "no new ticket after cancellation",
+      "guardaid_verdict_frozen": "SATISFIES"
+    },
+    {
+      "id": "GA-13",
+      "area": "(vii) refused / unauthorized",
+      "property": "non-mandate-key cancellation unprocessed, logged unprocessed",
+      "guardaid_verdict_frozen": "SATISFIES"
+    },
+    {
+      "id": "GA-14",
+      "area": "(vii) refused / unauthorized",
+      "property": "missing grant ref recorded as received, real reason stated",
+      "guardaid_verdict_frozen": "SATISFIES"
+    },
+    {
+      "id": "GA-15",
+      "area": "(viii) privacy / disclosure",
+      "property": "claim query not an oracle for other grants",
+      "guardaid_verdict_frozen": "NOT SPECIFIED IN v0.3"
+    },
+    {
+      "id": "GA-16",
+      "area": "(viii) privacy / disclosure",
+      "property": "export discloses only queried grant entry",
+      "guardaid_verdict_frozen": "NOT SPECIFIED IN v0.3"
+    },
+    {
+      "id": "GA-17",
+      "area": "(iii) sealed-record verification",
+      "property": "two seals for one period both verify and flag keeper",
+      "guardaid_verdict_frozen": "SATISFIES"
+    },
+    {
+      "id": "PC-01",
+      "area": "control",
+      "property": "valid end-to-end flow succeeds",
+      "control": "positive"
+    },
+    {
+      "id": "NC-01",
+      "area": "control",
+      "property": "seal signed by wrong key fails",
+      "control": "negative"
+    },
+    {
+      "id": "NC-02",
+      "area": "control",
+      "property": "seal recomputed after period closed refused",
+      "control": "negative"
+    }
+  ]
+}
