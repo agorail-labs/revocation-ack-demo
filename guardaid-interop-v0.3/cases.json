@@ -140,6 +140,20 @@
       "area": "control",
       "property": "seal recomputed after period closed refused",
       "control": "negative"
+    },
+    {
+      "id": "GA-18",
+      "area": "(iv-b) open period / pre-seal evidence (six-property P4, Q2)",
+      "property": "no held evidence before the covering period seals",
+      "guardaid_verdict_frozen": "NOT SPECIFIED IN v0.3 (no pre-seal evidence mechanism described); model: claim query in the open period returns not_found, held evidence none",
+      "addendum": "EXPECTATIONS-ADDENDUM-GA18-GA19.md (frozen before implementation)"
+    },
+    {
+      "id": "GA-19",
+      "area": "(iii-b) claim-query response verifiability (six-property P4, Q1)",
+      "property": "query response carries no response-level signature; offline verification only via period seal + inclusion proof",
+      "guardaid_verdict_frozen": "PARTIALLY SATISFIES",
+      "addendum": "EXPECTATIONS-ADDENDUM-GA18-GA19.md (frozen before implementation)"
     }
   ]
 }

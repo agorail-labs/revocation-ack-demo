@@ -112,6 +112,14 @@ def main():
     # NC-02 recomputed seal after close refused
     case("NC-02", d.seal_period(1) is None, "sealing period 1 again after it closed is refused; the closed period is immutable in the model")
 
+    # GA-18 open period: no held evidence before the covering seal (addendum, frozen before implementation)
+    d8, *_ = setup()
+    pre = d8.claim_query("grant-001", P_PK)
+    case("GA-18", pre.get("result") == "not_found" and not d8.sealed,
+         "period still open (cancellation received t=1002, no seal yet): claim query returns not_found; principal holds no evidence before the covering seal (NOT SPECIFIED in v0.3; Chris Q2)")
+    # GA-19 claim-query response verifiability (addendum, frozen before implementation)
+    case("GA-19", "sig" not in exp and "signature" not in exp and "response_signature" not in json.dumps(exp).lower().replace("sig_hex","") and verify_export(exp, D_PK),
+         "claim-query export carries no response-level signature field; offline verification succeeds only via the period seal + inclusion proof inside the response (PARTIALLY SATISFIES; Chris Q1)")
     counts = {"total": len(R), "pass": sum(1 for r in R if r["outcome"] == "pass"), "fail": sum(1 for r in R if r["outcome"] == "fail")}
     out = {"package": "guardaid-interop-v0.3", "version": "guardaid-interop-v0.3.0",
            "subject": "REFERENCE MODEL of the GUARDAID v0.3 description (not GUARDAID itself, not VITRIXY code)",

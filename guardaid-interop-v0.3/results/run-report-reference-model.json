@@ -4,8 +4,8 @@
   "subject": "REFERENCE MODEL of the GUARDAID v0.3 description (not GUARDAID itself, not VITRIXY code)",
   "mandate_ref_sha256": "a1fdf0e2ff0fd24297bf8a6f8bd0590943ae485b61425883f3d09e6ac897f5f3",
   "counts": {
-    "total": 20,
-    "pass": 20,
+    "total": 22,
+    "pass": 22,
     "fail": 0
   },
   "results": [
@@ -108,6 +108,16 @@
       "id": "NC-02",
       "outcome": "pass",
       "detail": "sealing period 1 again after it closed is refused; the closed period is immutable in the model"
+    },
+    {
+      "id": "GA-18",
+      "outcome": "pass",
+      "detail": "period still open (cancellation received t=1002, no seal yet): claim query returns not_found; principal holds no evidence before the covering seal (NOT SPECIFIED in v0.3; Chris Q2)"
+    },
+    {
+      "id": "GA-19",
+      "outcome": "pass",
+      "detail": "claim-query export carries no response-level signature field; offline verification succeeds only via the period seal + inclusion proof inside the response (PARTIALLY SATISFIES; Chris Q1)"
     }
   ]
 }
