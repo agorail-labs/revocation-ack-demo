@@ -21,6 +21,21 @@ three defects found by the 22 Dec 2026 static review:
   non-authoritative or unavailable records, and receives the payment
   request (action + amount) as an explicit input.
 
+Second corrections (frozen in EXPECTATIONS-ADDENDUM-CURRENCY-TERMS-
+2026-12-22.md, after the independent second-pass review of the module
+above found both gaps outside the then-frozen cases):
+
+* G1 — the H2-R2 decision compares the request currency against the
+  terms currency before evaluating action or amount. A request in a
+  different currency, or with no currency, is INDETERMINATE: the cap
+  is denominated in the terms currency, no conversion is defined, and
+  Denied would falsely assert the terms were evaluated and refused
+  the request.
+* G2 — an authoritative record whose current_terms is absent, None,
+  not a mapping, or missing a field the decision reads yields
+  INDETERMINATE, never an exception (the pre-correction code raised
+  KeyError on a missing current_terms).
+
 Model conventions follow the published grant-identity evaluation
 (EXPECTATIONS.md frozen at 5184211; implementation at ba205b5):
 synthetic data only; verdicts ESTABLISHED / NOT_ESTABLISHED /
@@ -299,6 +314,10 @@ def h2_r2_decision(current_grant_record, payment_request, iss, grant_id):
     carry the issuer-current-record source marker; an unavailable,
     wrong-grant, wrong-issuer or non-authoritative record yields
     INDETERMINATE (cannot decide) — never a decision, never a crash.
+    Two further cannot-decide gates, frozen in the currency/terms
+    addendum, sit between the authority check and the action/amount
+    evaluation: the record's current_terms must be present and usable
+    (G2), and the request currency must be the terms currency (G1).
     Reads the shared BASELINE_H2_FIXTURE for the historical findings;
     does not call h2_evidence_limited."""
     base = {
@@ -324,7 +343,29 @@ def h2_r2_decision(current_grant_record, payment_request, iss, grant_id):
                 "decision": INDETERMINATE,
                 "decision_basis": "record is not marked as the issuer's current grant record — not authoritative for this decision"}
 
-    terms = current_grant_record["current_terms"]
+    # G2 — terms usability (frozen addendum, Part G2): current_terms
+    # must be present and carry the fields the decision reads.
+    terms = current_grant_record.get("current_terms")
+    if (not isinstance(terms, dict)
+            or not all(k in terms for k in ("actions", "pay_cap", "currency"))):
+        return {**base, "current_payment_permission": None,
+                "decision": INDETERMINATE,
+                "decision_basis": "authoritative record carries no usable current_terms — cannot decide"}
+
+    # G1 — currency comparability (frozen addendum, Part G1): the cap
+    # is denominated in the terms currency and no conversion is
+    # defined, so a request in another currency (or none) cannot be
+    # decided against these terms. Precedes the action/amount checks.
+    req_currency = payment_request.get("currency")
+    if req_currency is None:
+        return {**base, "current_payment_permission": None,
+                "decision": INDETERMINATE,
+                "decision_basis": "payment request carries no currency — comparability with the terms currency cannot be established"}
+    if req_currency != terms["currency"]:
+        return {**base, "current_payment_permission": None,
+                "decision": INDETERMINATE,
+                "decision_basis": f"request currency {req_currency} differs from the terms currency {terms['currency']} — the cap is denominated in the terms currency and no conversion is defined; cannot decide"}
+
     action_ok = payment_request["action"] in terms["actions"]
     amount_ok = (Decimal(str(payment_request["amount"]))
                  <= Decimal(str(terms["pay_cap"])))

@@ -171,6 +171,52 @@ r = h2_r2_decision(rec(R1_TERMS, current_revision="R1"), REQ, ISS, GID)
 expect("H2-R2-allow", r, decision="Authorized",
        current_payment_permission="Present")
 
+# --------------------------------------- Addendum Part G (currency/terms)
+# Frozen in EXPECTATIONS-ADDENDUM-CURRENCY-TERMS-2026-12-22.md, after
+# the second-pass review found both gaps outside the earlier freeze.
+
+# H2-R2-CUR-MISMATCH — USD request against EUR R1 terms; before the
+# addendum this returned Authorized (amount compared numerically
+# against a cap denominated in EUR).
+r = h2_r2_decision(rec(R1_TERMS),
+                   {"action": "pay", "amount": "50.00", "currency": "USD"},
+                   ISS, GID)
+expect("H2-R2-CUR-MISMATCH", r, decision=INDETERMINATE,
+       current_payment_permission=None,
+       decision_basis="request currency USD differs from the terms currency EUR — the cap is denominated in the terms currency and no conversion is defined; cannot decide")
+
+# H2-R2-CUR-MISMATCH-R2 — the currency gate precedes the action check:
+# even against read-only R2 terms, a USD request is INDETERMINATE,
+# not Denied.
+r = h2_r2_decision(rec(R2_TERMS),
+                   {"action": "pay", "amount": "50.00", "currency": "USD"},
+                   ISS, GID)
+expect("H2-R2-CUR-MISMATCH-R2", r, decision=INDETERMINATE,
+       current_payment_permission=None)
+
+# H2-R2-CUR-MISSING — request with no currency field.
+r = h2_r2_decision(rec(R1_TERMS), {"action": "pay", "amount": "50.00"},
+                   ISS, GID)
+expect("H2-R2-CUR-MISSING", r, decision=INDETERMINATE,
+       current_payment_permission=None)
+
+# H2-R2-TERMS-ABSENT — record with no current_terms key (was KeyError).
+rec_absent = {"iss": ISS, "grant_id": GID,
+              "source": "issuer-current-record", "current_revision": "R2"}
+r = h2_r2_decision(rec_absent, REQ, ISS, GID)
+expect("H2-R2-TERMS-ABSENT", r, decision=INDETERMINATE,
+       current_payment_permission=None)
+
+# H2-R2-TERMS-NULL — current_terms is None.
+r = h2_r2_decision(rec(None), REQ, ISS, GID)
+expect("H2-R2-TERMS-NULL", r, decision=INDETERMINATE,
+       current_payment_permission=None)
+
+# H2-R2-TERMS-UNUSABLE — current_terms is not a mapping.
+r = h2_r2_decision(rec("read-only"), REQ, ISS, GID)
+expect("H2-R2-TERMS-UNUSABLE", r, decision=INDETERMINATE,
+       current_payment_permission=None)
+
 # ------------------------------------------------------------- summary
 passed = sum(1 for _, ok, _ in results if ok)
 print(f"\n{passed}/{len(results)} case-records passed")
