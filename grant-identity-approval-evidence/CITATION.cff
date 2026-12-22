@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this evaluation, please cite it as below."
+type: software
+title: "Grant Identity vs Approved-Revision Evidence: a synthetic evaluation, with matched-payment binding controls"
+authors:
+  - family-names: Garg
+    given-names: Arjun
+    affiliation: "Agorail Labs"
+repository-code: "https://github.com/agorail-labs/revocation-ack-demo"
+url: "https://agorail.org/research/grant-identity-approval-evidence/"
+license: Apache-2.0
+date-released: 2026-12-22
+abstract: >-
+  A small synthetic, implementation-neutral evaluation of the distinction
+  between a continuing OAuth grant identifier and the terms approved at a
+  revision: approval-evidence semantics after narrowing, revocation, and
+  across issuers and child grants (expectations frozen before
+  implementation), an external reproduction record, and a corrected
+  matched-payment module evaluating operation-ID and base-receipt-digest
+  binding with digest recomputation and final-outcome validation.
+keywords:
+  - OAuth
+  - grant identifier
+  - approval evidence
+  - evaluation
