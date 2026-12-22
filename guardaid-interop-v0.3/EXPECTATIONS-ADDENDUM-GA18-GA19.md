@@ -59,3 +59,6 @@ and in the machine-readable run report, separately from the original
 1 PARTIALLY SATISFIES (GA-03) / 2 DOES NOT SATISFY (GA-04, GA-08) /
 2 NOT SPECIFIED (GA-15, GA-16)). With this addendum the package has
 22 executable cases: 19 property cases + 3 controls.
+
+
+> **§11.5 citation note (22 Dec 2026):** §11.5's "a single signed response format" occurs only in the evidence-on-request extension sentence. It is not tied to the claim query, does not say who signs, and does not answer Q1 (GA-19) or Q2 (GA-18). Both frozen verdicts and both model outcomes are unchanged.

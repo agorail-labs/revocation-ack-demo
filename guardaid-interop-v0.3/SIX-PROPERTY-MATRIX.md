@@ -15,6 +15,8 @@ specify. The "Implementation results" column reports *only* Arjun's
 reference-model run. **GUARDAID itself has NOT run this package; no
 implementation result for GUARDAID exists in this material.**
 
+> **Citation refinement — GUARDAID §11.5 "a single signed response format" (added 22 Dec 2026, after Chris Hopley's review).** §11.5 does contain the words "a single signed response format", but only in the sentence that names **evidence on request** as an extension: "So is evidence on request: a single signed request format for an authority, a single signed response format, and an evidence policy each actor publishes when it adopts GUARDAID…" (draft-martinez-guardaid-00, §11.5; §1.2 likewise lists evidence on request among extensions "not yet published"). That sentence does **not** establish claim-query response signing: it is not tied to the claim query, it does not say who signs, and evidence on request is an unpublished extension on which nothing in the core depends. It therefore does **not** answer Q1. GA-19's frozen verdict (PARTIALLY SATISFIES — entry verifiable via period seal + inclusion proof; no response-level signature specified) and Property 4's "Partially supported" classification are **unchanged**. This note exists so the §11.5 sentence is not read as an answer to Q1.
+
 Property text is verbatim from Thomas Madaras's OAuth list message,
 21 Dec 2026, 09:57 EST. His caveats apply to the whole matrix: "A
 signed acknowledgement of cancellation does not necessarily establish
@@ -42,3 +44,9 @@ all subsequent execution attempts were prevented."
 | 4 | Partially supported | Sealed dispenser record + claim query specified only in v0.3 list material; principal holds nothing until query and seal; Q1/Q2 open. |
 | 5 | Unsupported | By design: the cancellation never travels to the relying party (§9.5); no effect evidence is produced. |
 | 6 | Partially supported | No new issuance after t_stop is evidenced; non-exercise of an already-issued ticket is not. |
+
+## External review — Chris Hopley (public technical agreement; NOT execution)
+
+On 21 Dec 2026 (18:49 UTC, OAuth list Cc), Chris Hopley reported that he had read SIX-PROPERTY-MATRIX.md and SIX-PROPERTY-SOURCE-REVIEW.md at commit 47e9314, agreed with all six classifications (P1–P3 Supported, P4/P6 Partially supported, P5 Unsupported as a stated limit of the design), found no misreading of the -00 text, agreed with both precision corrections (the §11.5 service-record sourcing point, and P1 resting on the credential chain as well as the mandate), agreed with the P5/P6 boundary as drawn, and supported GA-18/GA-19 as making Q1/Q2 testable. He supplied the §11.5 citation refinement recorded above, which this package has incorporated as a clarifying note only — no classification and no executable outcome changed.
+
+**Scope and methodology of that review, in his own statement:** "I have not run your cases, and the table I sent is read from the text rather than from an implementation." His review is therefore classified as **public technical agreement / specification-level review**. It is not independent execution, not endorsement, and not adoption. Public archive URL for that message: pending (not located on mailarchive.ietf.org as of 22 Dec 2026; not guessed).

@@ -281,3 +281,9 @@ Unanswered as of the latest mail in scope (21 Dec, 16:57 UTC):
 
 Both bear directly on Property 4's independent-verification column and
 are flagged in the matrix and methodology wherever they move a verdict.
+
+## Addendum (22 Dec 2026) — §11.5 "a single signed response format" and Chris Hopley's assessment
+
+**Determination on §11.5.** The phrase appears only in the evidence-on-request extension sentence in §11.5 (quoted in SIX-PROPERTY-MATRIX.md, Citation refinement note). It merely identifies a possible, unpublished extension. It does not establish claim-query response signing, is not tied to the claim query, and does not identify a signer. Q1 therefore remains open; GA-19's PARTIALLY SATISFIES verdict and P4's Partially supported classification stand unchanged.
+
+**Chris Hopley's assessment (21 Dec 2026, 18:49 UTC).** He read the matrix and this source review at commit 47e9314, agreed with all six classifications, found no misreading of -00, agreed with both precision corrections in the verification above, supported GA-18/GA-19, and proposed the §11.5 refinement. He explicitly stated he has **not** executed the cases and that his table is read from the text, not from an implementation. Classification: public technical agreement only — not independent execution, endorsement, or adoption. Archive URL: pending.
