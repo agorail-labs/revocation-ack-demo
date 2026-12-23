@@ -1,0 +1,67 @@
+# Two-token multiple-parent experiment — implementer evaluation package
+
+Purpose: let an authorization-server implementer evaluate the companion
+draft's parent-retention and dependency semantics (draft-garg-oauth-
+grant-identifier-00, Sections 7–9) against their own system, without
+adopting this reference model. Requested by Festus Jejelowo (OAuth list,
+22 December 2026); model shape follows the per-token parentage Ilja
+Radusch reported for his server.
+
+## Run the reference model
+
+```
+python3 two_token.py
+```
+
+Exit 0 and a PASS line mean the model reproduces the frozen expectations
+in EXPECTATIONS.md (frozen in commit b1e0a2f, before the implementation
+in aabb8f4). Standard library only; no network; deterministic.
+
+## Evaluate your own implementation
+
+1. Reproduce the scenario with your server's own records: two upstream
+   grants P and Q at issuer A; one local grant L at your server; a token
+   issued from P, then a token issued from Q, both under L for the same
+   resource server.
+2. Process A's revocation of P.
+3. Take FRESH introspection (or your status equivalent) for both tokens
+   and record the six main observations from EXPECTATIONS.md, plus the
+   relied-upon parent your decision record names for the surviving
+   token.
+4. Run the controls that apply to your architecture — at minimum C1
+   (reversed issuance order), C3 or C4 (your dependency rule, or its
+   absence), C5 (same identifier at another issuer), and C9 (cached vs
+   fresh status).
+5. Report with RUN-REPORT-TEMPLATE.md. Differences from the frozen
+   expectations are findings, not failures of your server: several
+   expectations encode semantics (full parent retention; dependency rule
+   as a grant revision) that a deployment may legitimately not implement
+   yet. Ilja Radusch's deployment, for example, records only the latest
+   parent today — an explicitly documented limitation he reported
+   himself; the C2 control exists to make the consequence of that choice
+   observable, not to grade his server.
+
+## Scenario ↔ draft-section mapping
+
+| Scenario / control | Draft section |
+|---|---|
+| Main case (either-parent, P revoked) | §8 (either row), §9 |
+| C1 reversed order | §7 retention |
+| C2 latest-parent-only baseline | §7 (why retention is required) |
+| C3 both-required | §8 (both row), §9 (event naming (B, L)) |
+| C4 dependency unavailable | §8 (unavailable row) |
+| C5 same identifier, other issuer | §3 pair naming |
+| C6 parent revision change | §4 identity vs revision |
+| C7 dependency-rule change | §8 (rule change = new revision) |
+| C8 child-only revocation | §9 direction of propagation |
+| C9 stale vs fresh status | §9 effect vs observed enforcement |
+| C10 issuance record vs current authorization | §4 (evidence vs current state) |
+
+## Adapter note
+
+The model is deliberately storage-shaped, not wire-shaped: a World holds
+grants, parent edges, tokens, and a revocation set. To adapt it, map
+your server's grant records to (issuer, identifier) pairs, your
+derivation records to parent edges, and your introspection/status
+answers to the observation points. No claim, parameter, or protocol in
+the companion draft needs to be implemented to run the evaluation.
