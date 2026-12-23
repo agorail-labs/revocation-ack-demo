@@ -90,3 +90,14 @@ neither token can expire between reads — from an optional operator note
 about the issuing server's internal parent-relationship records, which
 is where O1's UNRESOLVED belongs. A run can therefore be repeated and
 scored from the resource server alone.
+
+## Independent run (23 December 2026)
+
+Ilja Radusch (Fraunhofer FOKUS) ran this package at 91ee21d against his
+authorization server in CI: the main case met every frozen observation,
+and his report — recorded verbatim in `runs/`, with the differences and
+limits he stated, including one expectation (C2 at O1) not met on his
+server and the reason — is the package's first independent
+implementation run. Preparing the run also led his team to find and
+correct a defect in their server (a single-token revocation had been
+ending the local grant). See `runs/README.md`.
