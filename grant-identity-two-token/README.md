@@ -65,3 +65,17 @@ your server's grant records to (issuer, identifier) pairs, your
 derivation records to parent edges, and your introspection/status
 answers to the observation points. No claim, parameter, or protocol in
 the companion draft needs to be implemented to run the evaluation.
+
+## Addendum (23 December 2026) — O1 intermediate observation
+
+At Iman Schrock's suggestion (OAuth grant-identifier thread, 23 December
+2026), one observation was frozen additively in
+`EXPECTATIONS-ADDENDUM-2026-12-23.md` and implemented: after B issues both
+tokens and before B processes P's revocation, an introspection check
+resolving parent status through B's retained parent relationships observes
+both tokens ACTIVE. The latest-parent-only baseline is distinguished at
+that same point — it cannot resolve T1's parent edge, so T1 is UNRESOLVED
+there — which excludes the failure mode where a server that forgot P at
+second issuance produces the right post-revocation answer for the wrong
+reason. The original frozen expectations (main case, C1–C10) are unchanged
+and still pass.

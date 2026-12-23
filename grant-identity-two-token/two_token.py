@@ -193,6 +193,19 @@ def run_all():
     # C10 historical record vs current authorization
     out["C10"] = {"issuance_record_exists": "issuance_record" in dir(w.tokens["T1"]) or bool(w.tokens["T1"].issuance_record),
                   "T1_current": w.introspect("T1")}
+    # O1 (addendum frozen 2026-12-23): intermediate observation, after both
+    # tokens are issued and before any revocation is processed, resolving
+    # each token's parent status through B's RETAINED parent relationships.
+    def observe_resolved(world, tid):
+        parent = world.tokens[tid].parent
+        if parent not in world.L.parents:
+            return "UNRESOLVED"
+        return "INACTIVE" if world.parent_revoked_known(parent) else "ACTIVE"
+    w, P, Q = build()
+    out["O1"] = {"T1": observe_resolved(w, "T1"), "T2": observe_resolved(w, "T2")}
+    w, P, Q = build(local_cls=LatestOnlyLocalGrant)
+    out["O1_latest_only"] = {"T1": observe_resolved(w, "T1"),
+                             "T2": observe_resolved(w, "T2")}
     return out
 
 
@@ -211,6 +224,8 @@ EXPECTED = {
     "C8": {"T1": True, "T2": True, "L": "CONTINUES"},
     "C9": {"cached_T1": True, "fresh_T1": False},
     "C10": {"issuance_record_exists": True, "T1_current": False},
+    "O1": {"T1": "ACTIVE", "T2": "ACTIVE"},
+    "O1_latest_only": {"T1": "UNRESOLVED", "T2": "ACTIVE"},
 }
 
 
@@ -227,13 +242,21 @@ def main():
     # The mutant must differ from the correct model on the main case's T1-after.
     if observed["C2"]["T1"] == observed["main_after"]["T1"]:
         failures.append("C2 mutant NOT distinguished from the correct model")
+    # O1 discrimination: the latest-only baseline must NOT observe T1 as
+    # ACTIVE at the intermediate point (addendum, frozen 2026-12-23).
+    if observed["O1_latest_only"]["T1"] == observed["O1"]["T1"]:
+        failures.append("O1 does NOT distinguish the latest-only baseline "
+                        "at the intermediate point")
     print(json.dumps(observed, indent=2, default=str))
     if failures:
         print("FAIL: " + "; ".join(failures))
         return 1
     print("PASS: main case (6 frozen observations) + controls C1-C10 all match "
           "the frozen expectations; the latest-parent-only baseline is "
-          "distinguished on T1-after.")
+          "distinguished on T1-after; O1 (addendum 2026-12-23) holds: both "
+          "tokens observably ACTIVE through retained parent relationships "
+          "before revocation, and the latest-only baseline is distinguished "
+          "at that point as well (T1 UNRESOLVED).")
     return 0
 
 
