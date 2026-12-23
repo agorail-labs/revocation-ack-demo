@@ -23,23 +23,30 @@ in aabb8f4). Standard library only; no network; deterministic.
    grants P and Q at issuer A; one local grant L at your server; a token
    issued from P, then a token issued from Q, both under L for the same
    resource server.
-2. Process A's revocation of P.
-3. Take FRESH introspection (or your status equivalent) for both tokens
-   and record the six main observations from EXPECTATIONS.md, plus the
-   relied-upon parent your decision record names for the surviving
-   token.
-4. Run the controls that apply to your architecture — at minimum C1
+2. Take FRESH introspection for both tokens BEFORE processing the
+   revocation (the O1 checkpoint in
+   EXPECTATIONS-ADDENDUM-2026-12-23.md), under a fixed test clock so
+   neither token can expire between the reads.
+3. Process A's revocation of P.
+4. Take FRESH introspection for both tokens again and record the six
+   main observations from EXPECTATIONS.md, plus the relied-upon parent
+   your decision record names for the surviving token. Four fresh
+   introspections in total: two tokens, before and after.
+5. Run the controls that apply to your architecture — at minimum C1
    (reversed issuance order), C3 or C4 (your dependency rule, or its
    absence), C5 (same identifier at another issuer), and C9 (cached vs
    fresh status).
-5. Report with RUN-REPORT-TEMPLATE.md. Differences from the frozen
+6. Report with RUN-REPORT-TEMPLATE.md. Differences from the frozen
    expectations are findings, not failures of your server: several
    expectations encode semantics (full parent retention; dependency rule
    as a grant revision) that a deployment may legitimately not implement
-   yet. Ilja Radusch's deployment, for example, records only the latest
-   parent today — an explicitly documented limitation he reported
-   himself; the C2 control exists to make the consequence of that choice
-   observable, not to grade his server.
+   yet. The C2 latest-parent-only baseline is this package's own
+   synthetic baseline, not a description of any real server: Ilja
+   Radusch's server, the one run recorded under runs/, stores the
+   parent with each token (he corrected an earlier description of his
+   local grant record on 23 December 2026, after the run). The C2
+   control exists to make the consequence of the latest-only choice
+   observable, not to grade any server.
 
 ## Scenario ↔ draft-section mapping
 
@@ -101,3 +108,18 @@ server and the reason — is the package's first independent
 implementation run. Preparing the run also led his team to find and
 correct a defect in their server (a single-token revocation had been
 ending the local grant). See `runs/README.md`.
+
+## Revocation-record group (23 December 2026)
+
+`revocation_record.py` implements the additive group frozen in
+EXPECTATIONS-ADDENDUM-REVOCATION-RECORD-2026-12-23.md: Iman Schrock's
+no-assertion discriminator (a processed revocation refuses fresh
+issuance via that parent even with no assertion presented and no live
+token), Festus Jejelowo's pair persistence (the revocation record is
+keyed by the (iss, grant) pair and survives the closure of any one
+local grant that depended on it), and the unseen-assertion horizon
+(retention covers assertions not yet seen, within the tolerated clock
+skew; refusal inside the horizon is by the record, outside it by the
+normal acceptance check). 17 of 17 frozen expectations, including the
+three mutants that must fail. This group models the revised Section 7
+of the -01 candidate; it is a synthetic model, not a server run.
