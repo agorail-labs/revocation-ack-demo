@@ -4,18 +4,41 @@
 - Date and environment:
 - Code or deployment version evaluated:
 - Dependency rule implemented (EITHER / BOTH / none stated):
+- Test clock: **fix the test clock, or set token lifetimes, so that
+  neither token can expire between the before and after reads.** (Expiry
+  between reads invalidates the comparison; the reference model has no
+  token expiry, and a run must not leave this implicit.)
 
-## Main case (fresh introspection; issuance order P then Q; revoke (A, P))
+## Primary result — resource-server-visible introspection responses
 
-| Observation | Expected (frozen) | Observed |
-|---|---|---|
-| T1 before revocation | Active | |
-| T2 before revocation | Active | |
-| T1 after processing P revocation | Inactive | |
-| T2 after processing P revocation | Active | |
-| L after P revocation | Continues | |
-| Event ending L | Absent | |
-| Relied-upon parent recorded for T2's read | (A, Q) | |
+Record the four introspection calls exactly as the resource server sees
+them. This table is the result another implementer can repeat without
+access to the issuing server's internal records.
+
+| # | Checkpoint | Token | HTTP status | Returned `active` |
+|---|---|---|---|---|
+| 1 | After both tokens issued, before B processes P's revocation | T1 (from P) | | |
+| 2 | Same checkpoint | T2 (from Q) | | |
+| 3 | After B processes P's revocation, fresh introspection | T1 (from P) | | |
+| 4 | Same checkpoint | T2 (from Q) | | |
+
+Recording rules: if a call fails, record the error and leave `active`
+blank. Check 3 passes only on a successful response returning
+`active=false`. Expected (frozen): checks 1–2 `active=true`; check 3
+`active=false`; check 4 `active=true`; the local grant L continues and
+no event ending L is emitted.
+
+## Operator note (optional) — the issuing server's internal observation
+
+Separately from the resource-server-visible responses above, the
+operator of B may record what B's own parent-relationship records show:
+which parent relationships B retained at each checkpoint, and whether
+each token's parent status resolves through them. In the reference
+model's O1 observation (EXPECTATIONS-ADDENDUM-2026-12-23.md), a
+latest-parent-only record leaves the first token's parent UNRESOLVED at
+the before checkpoint. This note is evidence about B's records; it is
+not a substitute for the introspection responses above, and a run
+report is complete without it.
 
 ## Controls run (C1–C10 as applicable)
 

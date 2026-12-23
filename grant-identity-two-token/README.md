@@ -79,3 +79,14 @@ there — which excludes the failure mode where a server that forgot P at
 second issuance produces the right post-revocation answer for the wrong
 reason. The original frozen expectations (main case, C1–C10) are unchanged
 and still pass.
+
+## Run-report structure (23 December 2026)
+
+Following the thread discussion (Iman Schrock; Festus Jejelowo), the
+run-report template now separates the primary result — the four
+resource-server-visible introspection responses (checkpoint, token,
+HTTP status, returned `active`), recorded under a fixed test clock so
+neither token can expire between reads — from an optional operator note
+about the issuing server's internal parent-relationship records, which
+is where O1's UNRESOLVED belongs. A run can therefore be repeated and
+scored from the resource server alone.
