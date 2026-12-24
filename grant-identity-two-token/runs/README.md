@@ -44,3 +44,37 @@ also sent an event ending the local grant when a client revoked a
 single token of it. They found this while preparing the run and
 corrected it before the run reported here; the local grant now
 continues also without a live token.
+
+## 2026-12-24 — Fraunhofer FOKUS (Ilja Radusch): recovery groups
+
+`2026-12-24-recovery-run-report.md` is Ilja Radusch's second report,
+recorded verbatim with his permission ("You may add the report to the
+package if you keep the differences and limits"; private report,
+24 December 2026). System: the same authorization server as the
+23 December run, this time a local run with a disposable database
+(not CI, not production). Package at commit 41cdb8b. Groups run:
+NA/PP/US and RC/EA/DR. Revocations were effected by an administrator
+command on his server; no message from the parent issuer was received
+or processed. No mutants were run on his server.
+
+**Matched:** RC-1 and its controls; EA-1 to EA-4; PP-1, PP-2; US-1 to
+US-3; DR-2; and the earlier main case, O1 and applicable controls,
+with the same differences as the 23 December report (C2 at O1, C5
+setup).
+
+**Differences, preserved as reported:**
+- RC-2, RC-3b and RC-3c are NOT met. After restoring a backup that
+  predated the revocation, the server admitted an assertion under
+  (A, P) and issued a token in each case; it cannot distinguish the
+  older restored state. After an administrator ended (A, P) again, the
+  assertion was refused (RC-3's outcome, reached by an administrator
+  command rather than a reconciliation protocol). RC-3d was not run.
+  His operator instructions now call for repeating revocations before
+  startup; that is a procedure change, not a server-side fix.
+- New observation: the same restore made an already-revoked token
+  active again on fresh introspection, with no new assertion. The
+  frozen cases at 41cdb8b observe new issuance only.
+- NA-5 differs by design: the server learns a parent from the first
+  valid assertion naming it (compare EA-2); there is no refusal for
+  an unknown parent. NA-1, NA-2, NA-4 and DR-1 do not apply to his
+  server, for the reasons stated in his report.
