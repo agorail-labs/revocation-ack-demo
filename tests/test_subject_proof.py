@@ -140,6 +140,82 @@ def test_sp12_receipt_attests_receipt_only(server):
         assert not hasattr(receipt, "applied_at")
 
 
+# -- additive cases, frozen 2026-12-27 (steps 3 and 6, snapshots, controls) --
+
+CLIENT_B = ("client-b", "secret-b")
+
+
+@pytest.fixture
+def two_client_server():
+    return SubjectProofServer(
+        issuer=ISS, clients={CLIENT[0]: CLIENT[1], CLIENT_B[0]: CLIENT_B[1]})
+
+
+def test_sp13_proof_of_another_client_is_no_proof(two_client_server):
+    s = two_client_server
+    b_grant = s.create_grant("user-1", CLIENT_B[0])
+    b_token = s.issue_token(b_grant)
+    target = s.create_grant("user-1", CLIENT[0])
+    before = s.state_snapshot()
+    r = s.revoke_subject_proof(*CLIENT, b_token, target)
+    assert r.status == 200
+    assert s.state_snapshot() == before
+    assert not s.grant_ended(target)
+
+
+def test_sp14_delegated_token_is_no_proof(server):
+    own = server.create_grant("user-1", CLIENT[0])
+    delegated = server.issue_token(own, delegated=True)
+    target = server.create_grant("user-1", CLIENT[0])
+    before = server.state_snapshot()
+    r = server.revoke_subject_proof(*CLIENT, delegated, target)
+    assert r.status == 200
+    assert server.state_snapshot() == before
+
+
+def test_sp15_unknown_selector_changes_nothing_at_all(server):
+    _, proof = proof_for(server)
+    other = server.create_grant("user-1", CLIENT[0])
+    live = server.issue_token(other)
+    before = server.state_snapshot()
+    for value in ("dlg-9999", "foreign-issuer-value"):
+        r = server.revoke_subject_proof(*CLIENT, proof, value)
+        assert r.status == 200
+    assert server.state_snapshot() == before
+    assert server.introspect(live) == {"active": True}
+
+
+class _NoExclusion(SubjectProofServer):
+    """Test-local variant: Processing step 4 removed. Not shipped code."""
+
+    def _may_end(self, grant, proof):
+        return grant.subject == proof.subject and not grant.ended
+
+
+class _NoCallerBinding(SubjectProofServer):
+    """Test-local variant: Verification step 3 removed. Not shipped code."""
+
+    def _proof_usable(self, proof, client_id):
+        return (not proof.revoked and not self.grant_ended(proof.dlg_id)
+                and not proof.delegated)
+
+
+def test_sp16_controls_against_the_real_model():
+    # (a) without step 4, the SP-4 scenario ends the proof's own grant.
+    s = _NoExclusion(issuer=ISS, clients={CLIENT[0]: CLIENT[1]})
+    own, proof = proof_for(s)
+    s.revoke_subject_proof(*CLIENT, proof, own)
+    assert s.grant_ended(own) is True
+    # (b) without step 3, the SP-13 scenario ends the target grant.
+    s2 = _NoCallerBinding(
+        issuer=ISS, clients={CLIENT[0]: CLIENT[1], CLIENT_B[0]: CLIENT_B[1]})
+    b_grant = s2.create_grant("user-1", CLIENT_B[0])
+    b_token = s2.issue_token(b_grant)
+    target = s2.create_grant("user-1", CLIENT[0])
+    s2.revoke_subject_proof(*CLIENT, b_token, target)
+    assert s2.grant_ended(target) is True
+
+
 # -- distinguisher baselines -------------------------------------------------
 
 def test_baseline_token_set_model_fails_sp2():

@@ -26,7 +26,7 @@ python3 -m venv .venv && .venv/bin/pip install -e . pytest
 |---|---|---|
 | Grant is a continuing authorization, not its tokens (Terminology, following GRANT-IDENTIFIER) | `_Grant` is state independent of its token set | Implemented |
 | Identifier issuer-scoped, stable, never reused | server-assigned `dlg_id`; selector digest is issuer-scoped | Implemented (model) |
-| Processing 1: verify the proof | proof = live AS-issued token; proven subject from AS records | **Assumption** — the full Verification step list is not implemented |
+| Processing 1: verify the proof | proof = live AS-issued token; proven subject from AS records; caller binding (step 3) and non-delegated proof (step 6) enforced since the 2026-12-27 addendum | **Partial** — steps 2/4/5 in in-process form; cryptographic validation out of scope |
 | Processing 2: select the proven subject's grant by dlg_id; unknown value selects nothing; continuing grant selected with no live tokens | `revoke_subject_proof` selection | Implemented (SP-2, SP-6, SP-7) |
 | Processing 3: end the grant; revoke all its tokens; effect before response | state change precedes the returned response | Implemented (SP-1) |
 | Processing 4: other grants untouched; never end the proof's own grant | explicit exclusion | Implemented (SP-3, SP-4) |
@@ -60,7 +60,21 @@ python3 -m venv .venv && .venv/bin/pip install -e . pytest
 SP-1..SP-12 as frozen in `docs/subject-proof-revocation-EXPECTED.md`,
 plus two distinguisher baselines (a token-set grant model fails
 SP-2; a model without the step-4 exclusion fails SP-4). Author-run
-baseline: 14/14 new cases, 106/106 full suite, clean checkout.
+baseline at the original publication: 14/14 new cases, 106/106 full
+suite, clean checkout. An independent evaluator (the specification's
+author) subsequently ran the published package and reported the same
+14/14 and 106/106, and identified by a probe that caller binding was
+not enforced; that finding produced the additive freeze of
+2026-12-27 (`docs/subject-proof-revocation-ADDENDUM-2026-12-27.md`):
+SP-13 (cross-client proof), SP-14 (delegated proof), SP-15 (full
+state snapshots for unknown selectors), SP-16 (controls run against
+variants of the real model). Revised author-run baseline: 18/18
+subject-proof tests, 110/110 full suite. The independent run applies
+to the original revision only, not to this addendum.
+
+Not modelled: a refresh request in progress when revocation is
+processed (the specification's Effect section covers it; this model
+is sequential).
 
 ## Reporting a run
 

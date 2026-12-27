@@ -18,9 +18,13 @@ separate from the token-oriented RFC 7009 path in ``server.py``:
 
 Modelling assumptions (explicit, not hidden): the subject proof token
 is a live access token issued by this AS; the proven subject is that
-token's subject. The full Verification step list of subject-proof -04
-is not implemented. Synthetic identifiers and a test signing key only;
-no transport, no sockets.
+token's subject. Verification steps 3 (caller binding) and 6
+(non-delegated proof) are modelled since the 2026-12-27 addendum;
+steps 2, 4 and 5 are modelled in their in-process form only, and
+cryptographic token validation is out of scope. A refresh request in
+progress when revocation is processed (Effect of Revocation) is not
+modelled: this model is sequential. Synthetic identifiers and a test
+signing key only; no transport, no sockets.
 """
 
 from __future__ import annotations
@@ -64,6 +68,8 @@ class _Token:
     value: str
     dlg_id: str
     subject: str
+    client_id: str = ""
+    delegated: bool = False
     revoked: bool = False
 
 
@@ -103,20 +109,35 @@ class SubjectProofServer:
 
     # -- issuance and introspection ---------------------------------------
 
-    def issue_token(self, dlg_id: str) -> str | None:
+    def issue_token(self, dlg_id: str, *, delegated: bool = False) -> str | None:
         """Issue under a grant (any grant type, incl. later assertions).
 
         Returns None when the grant has ended or does not exist: an
         ended grant issues nothing, whatever the grant type.
+        ``delegated`` marks a token issued under a grant that delegates
+        the user's authority to an actor (or carrying an ``act``
+        claim); such a token is never a subject proof (step 6).
         """
         grant = self._grants.get(dlg_id)
         if grant is None or grant.ended:
             return None
         value = self._next("tok")
         self._tokens[value] = _Token(value=value, dlg_id=dlg_id,
-                                     subject=grant.subject)
+                                     subject=grant.subject,
+                                     client_id=grant.client_id,
+                                     delegated=delegated)
         grant.tokens.add(value)
         return value
+
+    def state_snapshot(self) -> dict[str, Any]:
+        """Semantic state of every grant and token, for comparisons."""
+        return {
+            "grants": {d: (g.subject, g.client_id, g.ended)
+                       for d, g in sorted(self._grants.items())},
+            "tokens": {v: (t.dlg_id, t.subject, t.client_id, t.delegated,
+                           t.revoked)
+                       for v, t in sorted(self._tokens.items())},
+        }
 
     def introspect(self, token: str) -> dict[str, Any]:
         record = self._tokens.get(token)
@@ -164,23 +185,15 @@ class SubjectProofServer:
         if not store_available:
             return SPResponse(status=503, error="temporarily_unavailable")
 
-        # Proof: a live token of this AS. The proven subject and the
-        # proof's own grant come from the AS's records, never the request.
+        # Proof: a live token of this AS, usable by this caller. The
+        # proven subject and the proof's own grant come from the AS's
+        # records, never the request.
         proof = self._tokens.get(subject_proof_token or "")
-        proof_valid = (
-            proof is not None
-            and not proof.revoked
-            and not self.grant_ended(proof.dlg_id)
-        )
+        proof_valid = proof is not None and self._proof_usable(proof, client_id)
 
         if proof_valid and dlg_id:
             grant = self._grants.get(dlg_id)
-            if (
-                grant is not None
-                and grant.subject == proof.subject
-                and grant.dlg_id != proof.dlg_id  # Processing step 4
-                and not grant.ended
-            ):
+            if grant is not None and self._may_end(grant, proof):
                 # Effect before response: end the grant and revoke
                 # every token issued under it, live or not.
                 grant.ended = True
@@ -191,6 +204,29 @@ class SubjectProofServer:
         if ack_nonce is not None and dlg_id:
             receipt = self._issue_receipt(client_id, ack_nonce, dlg_id)
         return SPResponse(status=200, receipt=receipt)
+
+    def _proof_usable(self, proof: _Token, client_id: str) -> bool:
+        """Verification steps modelled here (subject-proof -04, S2).
+
+        Live AS-issued token (steps 2/4, in-process form); issued to
+        the authenticated caller (step 3); not a delegated token
+        (step 6). The proven subject is the token's subject in the
+        AS's own records (step 5).
+        """
+        return (
+            not proof.revoked
+            and not self.grant_ended(proof.dlg_id)
+            and proof.client_id == client_id
+            and not proof.delegated
+        )
+
+    def _may_end(self, grant: _Grant, proof: _Token) -> bool:
+        """Selection and Processing step 4 for a usable proof."""
+        return (
+            grant.subject == proof.subject
+            and grant.dlg_id != proof.dlg_id  # never the proof's own grant
+            and not grant.ended
+        )
 
     def _issue_receipt(self, client_id: str, nonce: str, dlg_id: str) -> str:
         now = int(self.clock())
