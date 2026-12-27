@@ -74,6 +74,17 @@ setup).
 - New observation: the same restore made an already-revoked token
   active again on fresh introspection, with no new assertion. The
   frozen cases at 41cdb8b observe new issuance only.
+- **Chronology note (added 27 December 2026):** the two restored-token
+  (T1) observations in this 24 December report — an already-revoked
+  token active again on fresh introspection after the restore, in
+  RC-2 and again in RC-3b/RC-3c — were made in this run, against the
+  package at 41cdb8b. They predate the additive recovery-introspection
+  observation group (12 model cases), whose expectations were frozen
+  afterwards, on 24 December 2026, and which is published on the
+  `grant-identity-two-token-experiment` branch. The implementer has
+  not run that group, and does not plan a separate run of it at
+  present; the 12 cases are author-run model results only, and no
+  result in this index should be read as an independent run of them.
 - NA-5 differs by design: the server learns a parent from the first
   valid assertion naming it (compare EA-2); there is no refusal for
   an unknown parent. NA-1, NA-2, NA-4 and DR-1 do not apply to his
