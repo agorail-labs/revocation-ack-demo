@@ -69,8 +69,11 @@ not enforced; that finding produced the additive freeze of
 SP-13 (cross-client proof), SP-14 (delegated proof), SP-15 (full
 state snapshots for unknown selectors), SP-16 (controls run against
 variants of the real model). Revised author-run baseline: 18/18
-subject-proof tests, 110/110 full suite. The independent run applies
-to the original revision only, not to this addendum.
+subject-proof tests, 110/110 full suite. The evaluator subsequently
+ran the corrected revision as well (18/18; 110/110) and confirmed
+the new cases cover his points; both independent runs, his reported
+environment, and the scope limits are recorded in
+`docs/subject-proof-revocation-VALIDATION.md`.
 
 Not modelled: a refresh request in progress when revocation is
 processed (the specification's Effect section covers it; this model
